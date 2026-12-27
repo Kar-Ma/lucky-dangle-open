@@ -88,7 +88,13 @@ SwiftUI. The drishti bommai, a South Indian scare-face that wards off the
 evil eye, went through thirteen versions: a comical first draft, then horns,
 tusks, a moustache, a headband, sharper paint.
 
-![Thirteen iterations of the drishti bommai charm](docs/images/drishti-evolution.gif)
+<p>
+  <img src="docs/images/drishti-evolution.gif" height="340" alt="Thirteen hand-drawn iterations of the drishti bommai charm">
+  &nbsp;&nbsp;
+  <img src="Sources/LuckyDangle/Resources/drishti-bommai-master.png" height="340" alt="The final painted drishti bommai used in the app">
+</p>
+
+*Left: the thirteen hand-drawn versions. Right: the painted charm that ships.*
 
 It kept improving and kept looking like vector art. So I changed medium. The
 final charms are painted masters made with image models, and that was not a
