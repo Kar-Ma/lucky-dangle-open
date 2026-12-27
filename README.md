@@ -83,22 +83,24 @@ The rules that shaped it:
 - **Painted, not flat.** The charms should look like objects someone
   made by hand, not icons.
 
-Getting there took longer than the code. I started by drawing each charm in
-SwiftUI. The drishti bommai, a South Indian scare-face that wards off the
-evil eye, went through thirteen versions: a comical first draft, then horns,
-tusks, a moustache, a headband, sharper paint.
+Getting there took longer than the code, and none of it was one prompt.
+The first charms were drawn in SwiftUI code, generated with AI and steered
+one prompt at a time. The drishti bommai, a South Indian scare-face that
+wards off the evil eye, took thirteen rounds: a comical first draft, then
+horns, tusks, a moustache, a headband, sharper paint. Each round was a
+specific note on the one before.
 
 <p>
-  <img src="docs/images/drishti-evolution.gif" height="340" alt="Thirteen hand-drawn iterations of the drishti bommai charm">
+  <img src="docs/images/drishti-evolution.gif" height="340" alt="Thirteen iterations of the drishti bommai charm, each prompted from the last">
   &nbsp;&nbsp;
   <img src="Sources/LuckyDangle/Resources/drishti-bommai-master.png" height="340" alt="The final painted drishti bommai used in the app">
 </p>
 
-*Left: the thirteen hand-drawn versions. Right: the painted charm that ships.*
+*Left: thirteen rounds of incremental prompting. Right: the painted charm that ships.*
 
 It kept improving and kept looking like vector art. So I changed medium. The
-final charms are painted masters made with image models, and that was not a
-single prompt either. Each one starts from a written spec and good reference
+final charms are painted masters made with image models, by the same
+method. Each one starts from a written spec and good reference
 images, and goes through many rounds of prompting until it is right: this
 one has lost the wobble that hand-painted stripes have, on that one the
 dark dots on the lemon read as rot. Every prompt, input and

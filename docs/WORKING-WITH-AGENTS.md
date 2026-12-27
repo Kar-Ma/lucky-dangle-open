@@ -55,6 +55,6 @@ Image models made the painted charm masters, and the process around them
 is the same as for code: a written spec, real references, many rejected
 rounds, a log of every prompt and processing step, and a check by eye at
 the size the charm is actually shown. The story, with the thirteen
-hand-drawn versions that came first, is in the
+prompted rounds of the first charm, is in the
 [README](../README.md#2-design). One cord redesign was rejected so many
 times that it was rolled back completely before it was solved.
