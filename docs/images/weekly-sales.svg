@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" role="img" aria-label="Bar chart of successful payments per week, August to December 2026. Total 1,912. Peak of 542 in the week of 7 September.">
+<rect width="920" height="460" rx="12" fill="#ffffff"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<text x="56" y="34" font-size="17" font-weight="600" fill="#1f2328">Successful payments per week</text>
+<text x="56" y="56" font-size="13" fill="#59636e">Direct sales through Stripe, all currencies. 1,912 payments from launch to 27 December 2026.</text>
+<line x1="56" x2="896" y1="404.0" y2="404.0" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="408.0" font-size="12" fill="#59636e" text-anchor="end">0</text>
+<line x1="56" x2="896" y1="312.2" y2="312.2" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="316.2" font-size="12" fill="#59636e" text-anchor="end">200</text>
+<line x1="56" x2="896" y1="220.5" y2="220.5" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="224.5" font-size="12" fill="#59636e" text-anchor="end">400</text>
+<line x1="56" x2="896" y1="128.7" y2="128.7" stroke="#e6e8eb" stroke-width="1"/>
+<text x="48" y="132.7" font-size="12" fill="#59636e" text-anchor="end">600</text>
+<path d="M60.0,404.0 V276.8 Q60.0,272.8 64.0,272.8 H90.0 Q94.0,272.8 94.0,276.8 V404.0 Z" fill="#2f6fd0"><title>Week of 10 Aug: 286 payments</title></path>
+<text x="77.0" y="266.8" font-size="11" fill="#1f2328" text-anchor="middle">286</text>
+<text x="77.0" y="248.8" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">Launch</text>
+<text x="77.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">10</text>
+<text x="77.0" y="440.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Aug</text>
+<path d="M102.0,404.0 V286.9 Q102.0,282.9 106.0,282.9 H132.0 Q136.0,282.9 136.0,286.9 V404.0 Z" fill="#2f6fd0"><title>Week of 17 Aug: 264 payments</title></path>
+<text x="119.0" y="276.9" font-size="11" fill="#1f2328" text-anchor="middle">264</text>
+<text x="119.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">17</text>
+<path d="M144.0,404.0 V313.5 Q144.0,309.5 148.0,309.5 H174.0 Q178.0,309.5 178.0,313.5 V404.0 Z" fill="#2f6fd0"><title>Week of 24 Aug: 206 payments</title></path>
+<text x="161.0" y="303.5" font-size="11" fill="#1f2328" text-anchor="middle">206</text>
+<text x="161.0" y="271.5" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">Windows</text>
+<text x="161.0" y="285.5" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">ships</text>
+<text x="161.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">24</text>
+<path d="M186.0,404.0 V305.7 Q186.0,301.7 190.0,301.7 H216.0 Q220.0,301.7 220.0,305.7 V404.0 Z" fill="#2f6fd0"><title>Week of 31 Aug: 223 payments</title></path>
+<text x="203.0" y="295.7" font-size="11" fill="#1f2328" text-anchor="middle">223</text>
+<text x="203.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">31</text>
+<path d="M228.0,404.0 V159.3 Q228.0,155.3 232.0,155.3 H258.0 Q262.0,155.3 262.0,159.3 V404.0 Z" fill="#2f6fd0"><title>Week of 7 Sep: 542 payments</title></path>
+<text x="245.0" y="149.3" font-size="11" fill="#1f2328" text-anchor="middle">542</text>
+<text x="245.0" y="117.3" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">Creators' reels</text>
+<text x="245.0" y="131.3" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">go viral</text>
+<text x="245.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">7</text>
+<text x="245.0" y="440.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Sep</text>
+<path d="M270.0,404.0 V333.2 Q270.0,329.2 274.0,329.2 H300.0 Q304.0,329.2 304.0,333.2 V404.0 Z" fill="#2f6fd0"><title>Week of 14 Sep: 163 payments</title></path>
+<text x="287.0" y="323.2" font-size="11" fill="#1f2328" text-anchor="middle">163</text>
+<text x="287.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">14</text>
+<path d="M312.0,404.0 V374.0 Q312.0,370.0 316.0,370.0 H342.0 Q346.0,370.0 346.0,374.0 V404.0 Z" fill="#2f6fd0"><title>Week of 21 Sep: 74 payments</title></path>
+<text x="329.0" y="364.0" font-size="11" fill="#1f2328" text-anchor="middle">74</text>
+<text x="329.0" y="332.0" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">Mac App</text>
+<text x="329.0" y="346.0" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">Store</text>
+<text x="329.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">21</text>
+<path d="M354.0,404.0 V391.9 Q354.0,387.9 358.0,387.9 H384.0 Q388.0,387.9 388.0,391.9 V404.0 Z" fill="#2f6fd0"><title>Week of 28 Sep: 35 payments</title></path>
+<text x="371.0" y="381.9" font-size="11" fill="#1f2328" text-anchor="middle">35</text>
+<text x="371.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">28</text>
+<path d="M396.0,404.0 V394.2 Q396.0,390.2 400.0,390.2 H426.0 Q430.0,390.2 430.0,394.2 V404.0 Z" fill="#2f6fd0"><title>Week of 5 Oct: 30 payments</title></path>
+<text x="413.0" y="384.2" font-size="11" fill="#1f2328" text-anchor="middle">30</text>
+<text x="413.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">5</text>
+<text x="413.0" y="440.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Oct</text>
+<path d="M438.0,404.0 V399.7 Q438.0,395.7 442.0,395.7 H468.0 Q472.0,395.7 472.0,399.7 V404.0 Z" fill="#2f6fd0"><title>Week of 12 Oct: 18 payments</title></path>
+<text x="455.0" y="389.7" font-size="11" fill="#1f2328" text-anchor="middle">18</text>
+<text x="455.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">12</text>
+<path d="M480.0,404.0 V402.5 Q480.0,398.5 484.0,398.5 H510.0 Q514.0,398.5 514.0,402.5 V404.0 Z" fill="#2f6fd0"><title>Week of 19 Oct: 12 payments</title></path>
+<text x="497.0" y="392.5" font-size="11" fill="#1f2328" text-anchor="middle">12</text>
+<text x="497.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">19</text>
+<path d="M522.0,404.0 V403.0 Q522.0,399.0 526.0,399.0 H552.0 Q556.0,399.0 556.0,403.0 V404.0 Z" fill="#2f6fd0"><title>Week of 26 Oct: 11 payments</title></path>
+<text x="539.0" y="393.0" font-size="11" fill="#1f2328" text-anchor="middle">11</text>
+<text x="539.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">26</text>
+<path d="M564.0,404.0 V401.6 Q564.0,397.6 568.0,397.6 H594.0 Q598.0,397.6 598.0,401.6 V404.0 Z" fill="#2f6fd0"><title>Week of 2 Nov: 14 payments</title></path>
+<text x="581.0" y="391.6" font-size="11" fill="#1f2328" text-anchor="middle">14</text>
+<text x="581.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">2</text>
+<text x="581.0" y="440.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Nov</text>
+<path d="M606.0,404.0 V404.0 Q606.0,401.2 608.8,401.2 H637.2 Q640.0,401.2 640.0,404.0 V404.0 Z" fill="#2f6fd0"><title>Week of 9 Nov: 6 payments</title></path>
+<text x="623.0" y="395.2" font-size="11" fill="#1f2328" text-anchor="middle">6</text>
+<text x="623.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">9</text>
+<path d="M648.0,404.0 V403.9 Q648.0,399.9 652.0,399.9 H678.0 Q682.0,399.9 682.0,403.9 V404.0 Z" fill="#2f6fd0"><title>Week of 16 Nov: 9 payments</title></path>
+<text x="665.0" y="393.9" font-size="11" fill="#1f2328" text-anchor="middle">9</text>
+<text x="665.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">16</text>
+<path d="M690.0,404.0 V404.0 Q690.0,400.8 693.2,400.8 H720.8 Q724.0,400.8 724.0,404.0 V404.0 Z" fill="#2f6fd0"><title>Week of 23 Nov: 7 payments</title></path>
+<text x="707.0" y="394.8" font-size="11" fill="#1f2328" text-anchor="middle">7</text>
+<text x="707.0" y="362.8" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">Winter charms,</text>
+<text x="707.0" y="376.8" font-size="11.5" font-weight="600" fill="#1f2328" text-anchor="middle">then gifting</text>
+<text x="707.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">23</text>
+<path d="M732.0,404.0 V404.0 Q732.0,401.2 734.8,401.2 H763.2 Q766.0,401.2 766.0,404.0 V404.0 Z" fill="#2f6fd0"><title>Week of 30 Nov: 6 payments</title></path>
+<text x="749.0" y="395.2" font-size="11" fill="#1f2328" text-anchor="middle">6</text>
+<text x="749.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">30</text>
+<text x="791.0" y="398.0" font-size="11" fill="#1f2328" text-anchor="middle">0</text>
+<text x="791.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">7</text>
+<text x="791.0" y="440.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">Dec</text>
+<path d="M816.0,404.0 V404.0 Q816.0,402.6 817.4,402.6 H848.6 Q850.0,402.6 850.0,404.0 V404.0 Z" fill="#2f6fd0"><title>Week of 14 Dec: 3 payments</title></path>
+<text x="833.0" y="396.6" font-size="11" fill="#1f2328" text-anchor="middle">3</text>
+<text x="833.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">14</text>
+<path d="M858.0,404.0 V404.0 Q858.0,402.6 859.4,402.6 H890.6 Q892.0,402.6 892.0,404.0 V404.0 Z" fill="#2f6fd0"><title>Week of 21 Dec: 3 payments</title></path>
+<text x="875.0" y="396.6" font-size="11" fill="#1f2328" text-anchor="middle">3</text>
+<text x="875.0" y="422.0" font-size="11" fill="#59636e" text-anchor="middle">21</text>
+<line x1="56" x2="896" y1="404" y2="404" stroke="#afb8c1" stroke-width="1"/>
+</g></svg>

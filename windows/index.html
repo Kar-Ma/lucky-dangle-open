@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lucky Dangle</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <!-- The overlay is the whole window: transparent, click-through except
+         where the charm is painted. Nothing here is chrome. -->
+    <svg id="dg-svg" aria-hidden="true">
+      <defs id="dg-defs"></defs>
+      <g id="dg-world">
+        <g id="dg-rope"></g>
+        <g id="dg-garland"></g>
+        <g id="dg-beads"></g>
+        <g id="dg-charm" class="dg-shadow"></g>
+      </g>
+    </svg>
+    <!-- Hidden until tray → Diagnostics. Debugging a machine you can't reach
+         comes down to whether someone can photograph the answer. -->
+    <pre id="dg-diag" hidden></pre>
+    <script type="module" src="./src/overlay.js"></script>
+  </body>
+</html>

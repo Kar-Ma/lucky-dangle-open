@@ -1,0 +1,519 @@
+---
+// A shelf of reels people have posted about Lucky Dangle. The covers are
+// hosted here, so nothing loads from Instagram until a visitor taps one;
+// tapping opens Instagram's player in a centered lightbox, so the shelf
+// keeps its formation and the visitor never leaves the page.
+//
+// The lightbox is a little carousel of its own: the previous and next
+// covers sit faintly at the sides as buttons (arrow keys work too), and
+// navigation wraps around the set.
+//
+// The shelf drifts sideways in a slow infinite loop, and it is a REAL
+// scroll container: the drift just nudges scrollLeft over two copies of
+// the set (rewinding by exactly half is seamless because each copy
+// carries the inter-set gap as trailing padding), so trackpads, touch and
+// dragging all work mid-drift and the drift picks up from wherever a
+// visitor leaves it. It holds on hover, on visible (keyboard) focus, and
+// while the lightbox is open, idles offscreen, and never starts under
+// reduced motion, which also hides the clone copy. The focus hold checks
+// :focus-visible, not :focus-within, because closing the lightbox hands
+// focus back to the pressed card, which would otherwise hold the drift
+// forever.
+import { REELS, reelPoster, reelURL } from '../lib/reels.mjs';
+
+interface Props {
+  /** Analytics label for where the strip lives (e.g. "Home", "Discount"). */
+  location: string;
+}
+const { location } = Astro.props;
+---
+
+<div class="reel-shelf" data-reel-strip={location}>
+  <div class="reel-marquee">
+    <div class="reel-track">
+      {[false, true].map((clone) => (
+        <ul class="reel-set" aria-hidden={clone ? 'true' : undefined}>
+          {REELS.map((reel) => {
+            // Licensed-audio reels refuse embedded playback, so their
+            // card is a plain link to the reel on Instagram; the others
+            // are buttons that open the lightbox.
+            const linkOut = reel.embed === false;
+            const Card = linkOut ? 'a' : 'button';
+            return (
+            <li class="reel">
+              <Card
+                class="reel-open"
+                {...(linkOut
+                  ? { href: reelURL(reel), target: '_blank', rel: 'noopener' }
+                  : { type: 'button' })}
+                data-reel={reel.id}
+                data-handle={reel.handle}
+                data-embed={linkOut ? 'false' : undefined}
+                tabindex={clone ? -1 : undefined}
+                aria-label={linkOut
+                  ? `Open the reel by @${reel.handle} on Instagram (opens in a new tab)`
+                  : `Play the reel by @${reel.handle}`}
+              >
+                <img
+                  class="reel-poster"
+                  src={reelPoster(reel)}
+                  alt={reel.alt}
+                  width="480"
+                  height="853"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="reel-play-glyph" aria-hidden="true">
+                  {linkOut
+                    ? <svg class="out" viewBox="0 0 20 20"><path d="M7 13 13 7M8.2 7H13v4.8" /></svg>
+                    : <svg viewBox="0 0 20 20"><path d="M6.5 3.8a1 1 0 0 1 1.53-.85l9 5.7a1 1 0 0 1 0 1.7l-9 5.7a1 1 0 0 1-1.53-.85z" /></svg>}
+                </span>
+                {reel.maker && <span class="reel-maker">the maker</span>}
+                <span class="reel-handle">@{reel.handle}</span>
+              </Card>
+            </li>
+            );
+          })}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <dialog class="reel-lightbox">
+    <button class="reel-peek reel-peek-prev" type="button" aria-label="Previous reel">
+      <img alt="" aria-hidden="true" width="480" height="853" />
+      <span class="reel-peek-glyph" aria-hidden="true">
+        <svg viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" /></svg>
+      </span>
+    </button>
+    <div class="reel-stage">
+      <button class="reel-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+      </button>
+      <div class="reel-player"></div>
+    </div>
+    <button class="reel-peek reel-peek-next" type="button" aria-label="Next reel">
+      <img alt="" aria-hidden="true" width="480" height="853" />
+      <span class="reel-peek-glyph" aria-hidden="true">
+        <svg viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6" /></svg>
+      </span>
+    </button>
+  </dialog>
+</div>
+
+<script>
+  import { track } from '@vercel/analytics';
+
+  // Same rule as everywhere on the site: anonymous product signals only.
+  const trackEvent = (name, properties) => {
+    try { track(name, properties); } catch {}
+  };
+
+  for (const shelf of document.querySelectorAll('[data-reel-strip]')) {
+    const location = shelf.dataset.reelStrip;
+    const dialog = shelf.querySelector('.reel-lightbox');
+    const player = shelf.querySelector('.reel-player');
+    const prevPeek = shelf.querySelector('.reel-peek-prev');
+    const nextPeek = shelf.querySelector('.reel-peek-next');
+
+    // The first (non-clone) set is the catalog the lightbox pages through.
+    // Link-out cards (licensed audio, data-embed="false") are not in it:
+    // they never open the lightbox and paging skips them.
+    const catalog = [...shelf.querySelectorAll('.reel-set:not([aria-hidden]) .reel-open')]
+      .filter((b) => b.dataset.embed !== 'false')
+      .map((b) => ({
+        id: b.dataset.reel,
+        handle: b.dataset.handle,
+        poster: b.querySelector('img')?.getAttribute('src'),
+      }));
+    let current = 0;
+
+    const showReel = (index) => {
+      current = (index + catalog.length) % catalog.length;
+      const reel = catalog[current];
+      trackEvent('Reel Played', { reel: reel.handle, location });
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.instagram.com/p/${reel.id}/embed/`;
+      iframe.title = `Instagram reel by @${reel.handle}`;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write';
+      iframe.setAttribute('allowfullscreen', '');
+      // No allow-top-navigation, on purpose: reels with licensed audio
+      // refuse to play embedded and their "Watch on Instagram" overlay
+      // tries to steer this whole tab to instagram.com. Sandboxed, that
+      // hijack is blocked and the link opens in a new tab instead.
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+      player.replaceChildren(iframe);
+      // The player keeps its height until the new embed reports its own,
+      // so paging never makes the frame jump to the fallback size.
+      const prev = catalog[(current - 1 + catalog.length) % catalog.length];
+      const next = catalog[(current + 1) % catalog.length];
+      prevPeek.querySelector('img').src = prev.poster;
+      prevPeek.setAttribute('aria-label', `Previous reel, by @${prev.handle}`);
+      nextPeek.querySelector('img').src = next.poster;
+      nextPeek.setAttribute('aria-label', `Next reel, by @${next.handle}`);
+    };
+
+    // Instagram's embed page reports its real height (the same MEASURE
+    // message their embed.js resizes with); snap the player to it so the
+    // frame ends exactly where the embed does. The CSS height stands in
+    // until the message arrives, or forever if it never does.
+    window.addEventListener('message', (e) => {
+      if (e.origin !== 'https://www.instagram.com') return;
+      const iframe = player.querySelector('iframe');
+      if (!iframe || e.source !== iframe.contentWindow) return;
+      try {
+        const data = JSON.parse(e.data);
+        const height = data?.type === 'MEASURE' && data.details?.height;
+        if (height) player.style.height = `${Math.min(height, window.innerHeight * 0.85)}px`;
+      } catch {}
+    });
+
+    for (const button of shelf.querySelectorAll('.reel-open')) {
+      button.addEventListener('click', () => {
+        // A link-out card is a real anchor: count the exit and let it be.
+        if (button.dataset.embed === 'false') {
+          trackEvent('Reel Opened', { reel: button.dataset.handle, location });
+          return;
+        }
+        showReel(catalog.findIndex((reel) => reel.id === button.dataset.reel));
+        shelf.classList.add('reel-paused');
+        dialog.showModal();
+      });
+    }
+
+    prevPeek.addEventListener('click', () => showReel(current - 1));
+    nextPeek.addEventListener('click', () => showReel(current + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      showReel(e.key === 'ArrowLeft' ? current - 1 : current + 1);
+    });
+
+    // Clicks on the backdrop land on the dialog element itself.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    shelf.querySelector('.reel-close')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      player.replaceChildren();
+      player.style.height = '';
+      shelf.classList.remove('reel-paused');
+    });
+
+    // ---- The drift: rAF nudging scrollLeft, hand-scroll always wins ----
+    const marquee = shelf.querySelector('.reel-marquee');
+    const SPEED = 0.022; // px per millisecond, about 22px a second
+
+    const wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let onScreen = true;
+    let pos = 0;
+    let applied = 0;
+    let last = null;
+
+    const step = (now) => {
+      requestAnimationFrame(step);
+      const elapsed = last === null ? 0 : now - last;
+      last = now;
+
+      // A visitor reading, dragging, keyboarding through the cards, or
+      // watching a reel wins.
+      const held = shelf.matches(':hover')
+        || !!shelf.querySelector(':focus-visible')
+        || shelf.classList.contains('reel-paused');
+      if (!wanted || held || !onScreen) return;
+
+      // Someone scrolled it by hand: pick up from wherever they left it.
+      if (Math.abs(marquee.scrollLeft - applied) > 1) pos = marquee.scrollLeft;
+
+      pos += elapsed * SPEED;
+      // The set is rendered twice, so rewinding by exactly half is seamless.
+      const half = marquee.scrollWidth / 2;
+      if (half > 0 && pos >= half) pos -= half;
+      marquee.scrollLeft = pos;
+      applied = marquee.scrollLeft;
+    };
+
+    if (wanted && 'IntersectionObserver' in window) {
+      // Do not burn frames on a shelf nobody is looking at.
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        last = null;
+      }, { rootMargin: '200px' }).observe(shelf);
+    }
+    if (wanted) requestAnimationFrame(step);
+  }
+</script>
+
+<style>
+  .reel-shelf { --reel-w: clamp(185px, 24vw, 225px); }
+  .reel-marquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* The drift sets scrollLeft every frame; smooth scrolling would fight it. */
+    scroll-behavior: auto;
+    padding: 4px 0 8px;
+    /* Cards drift in and out through a soft edge instead of a hard clip. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .reel-marquee::-webkit-scrollbar { display: none; }
+  .reel-track {
+    display: flex;
+    width: max-content;
+  }
+  .reel-set {
+    display: flex;
+    gap: 14px;
+    margin: 0;
+    /* The inter-set gap rides each copy as trailing padding, so half the
+       scroll width is exactly one set: the drift's rewind point. */
+    padding: 0 14px 0 0;
+    list-style: none;
+  }
+  .reel { flex: 0 0 auto; width: var(--reel-w); }
+  .reel-open {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #14161c;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+  .reel-open:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(27, 36, 64, 0.14);
+  }
+  .reel-open:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  /* The cover dims toward the base so the handle stays readable on any frame. */
+  .reel-open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 58%, rgba(9, 12, 22, 0.68));
+    pointer-events: none;
+  }
+  .reel-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .reel-play-glyph {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    background: rgba(15, 19, 34, 0.42);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .reel-play-glyph svg {
+    width: 19px;
+    height: 19px;
+    margin-left: 2px;
+    fill: currentColor;
+  }
+  /* Link-out cards carry an outward arrow instead of the play triangle. */
+  .reel-play-glyph svg.out {
+    margin-left: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .reel-open:hover .reel-play-glyph {
+    transform: scale(1.08);
+    background: rgba(15, 19, 34, 0.6);
+  }
+  .reel-handle {
+    position: absolute;
+    left: 12px;
+    bottom: 9px;
+    z-index: 1;
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  }
+  .reel-maker {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1;
+    padding: 3px 9px;
+    border: 1px solid rgba(242, 207, 103, 0.42);
+    border-radius: 999px;
+    background: rgba(15, 19, 34, 0.5);
+    backdrop-filter: blur(6px);
+    color: #f2cf67;
+    font-family: var(--sans);
+    font-size: 0.6rem;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  /* The lightbox: Instagram's player in a quiet frame over a dimmed page,
+     with the neighboring covers waiting faintly at either side. */
+  .reel-lightbox {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .reel-lightbox[open] {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .reel-lightbox::backdrop {
+    background: rgba(9, 12, 22, 0.72);
+    backdrop-filter: blur(5px);
+  }
+  .reel-stage {
+    display: flex;
+    flex-direction: column;
+  }
+  .reel-player {
+    width: min(380px, 92vw);
+    height: min(730px, 85vh);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 24px 64px rgba(5, 8, 18, 0.5);
+  }
+  .reel-player :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .reel-peek {
+    position: relative;
+    /* A proper 9:16 reel shape; the clamp keeps the row inside viewports
+       just above the narrow-screen breakpoint. */
+    width: clamp(120px, calc((100vw - 480px) / 2), 170px);
+    aspect-ratio: 9 / 16;
+    /* The stage's close row sits above the player; nudge the peeks down by
+       half of it so they center on the player itself. */
+    margin-top: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #14161c;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.15s ease;
+  }
+  .reel-peek:hover { opacity: 0.85; }
+  .reel-peek:focus-visible {
+    opacity: 0.85;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .reel-peek img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .reel-peek-glyph {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(15, 19, 34, 0.55);
+    color: #fff;
+  }
+  .reel-peek-glyph svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .reel-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: 0 0 10px auto;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    background: rgba(15, 19, 34, 0.55);
+    color: #fff;
+    cursor: pointer;
+  }
+  .reel-close:hover { background: rgba(15, 19, 34, 0.8); }
+  .reel-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .reel-close svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  :global(body:has(.reel-lightbox[open])) { overflow: hidden; }
+
+  /* Narrow screens have no room beside the player, so the peeks become
+     small slivers riding its edges. */
+  @media (max-width: 700px) {
+    .reel-lightbox[open] { gap: 0; }
+    .reel-peek {
+      position: absolute;
+      z-index: 1;
+      top: calc(50% + 23px);
+      translate: 0 -50%;
+      width: 46px;
+      margin-top: 0;
+      border-radius: 11px;
+      opacity: 0.8;
+    }
+    .reel-peek-prev { left: -8px; }
+    .reel-peek-next { right: -8px; }
+    .reel-peek-glyph { width: 30px; height: 30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reel-marquee {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    /* No drift means no need for the second copy. */
+    .reel-set[aria-hidden] { display: none; }
+    .reel-open, .reel-play-glyph, .reel-peek { transition: none; }
+    .reel-open:hover { transform: none; }
+  }
+</style>

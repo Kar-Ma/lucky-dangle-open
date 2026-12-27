@@ -1,0 +1,579 @@
+---
+import Base from '../layouts/Base.astro';
+import ReelStrip from '../components/ReelStrip.astro';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// The Windows build is discovered from its release manifest. The Mac href and
+// data-download-version remain literal because release.sh rewrites them.
+const winDir = fileURLToPath(new URL('../../public/windows', import.meta.url));
+let winVersion = null;
+let winInstaller = null;
+try {
+  winVersion = JSON.parse(readFileSync(`${winDir}/latest.json`, 'utf8')).version;
+  const named = `LuckyDangle-${winVersion}-setup.exe`;
+  winInstaller = readdirSync(winDir).includes(named) ? named : null;
+} catch {
+  // No Windows build published. The page still offers the Mac download.
+}
+---
+
+<Base title="Download | Lucky Dangle" description="Your lucky charm is ready to hang." noindex>
+  <main class="page">
+    <div class="arrival">
+      <header class="editorial-header">
+        <h1>You're in luck</h1>
+        <p class="lead">Lucky Dangle is yours.</p>
+        <p class="purchase-note">One purchase includes Mac and Windows. Start with this computer.</p>
+      </header>
+      <img class="app-icon" src="/press/icon-1024.png" alt="" width="112" height="112" aria-hidden="true" />
+    </div>
+
+    <aside class="send-to-desk" data-send-to-mac hidden>
+      <div>
+        <h2>Open this at your desk</h2>
+        <p>Send yourself this page and your download will be ready on your Mac or Windows PC.</p>
+      </div>
+      <button type="button" class="btn send-button" data-send-link="https://luckydangle.app/you-just-got-lucky" data-send-location="Download">Send it to your desk</button>
+    </aside>
+
+    <section class="download-experience" data-download-experience data-selected-platform="mac" aria-label="Download Lucky Dangle">
+      <details class="platform-card" id="mac-download" data-platform-card="mac" open>
+        <summary class="platform-summary">
+          <span class="platform-head">
+            <span class="platform-title">
+              <h2>Mac</h2>
+              <span class="current-platform" data-current-label="mac" hidden>This Mac</span>
+            </span>
+            <span class="compatibility">macOS 14 or later</span>
+          </span>
+          <svg class="platform-chevron" aria-hidden="true" viewBox="0 0 20 20">
+            <path d="m5 7.5 5 5 5-5" />
+          </svg>
+        </summary>
+
+        <div class="platform-content">
+          <a class="btn primary download-cta" href="/releases/LuckyDangle-1.8.dmg" download data-download-version="1.8" data-download-platform="mac">
+            <svg class="download-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
+            </svg>
+            <span>Download for Mac</span>
+          </a>
+
+          <section class="install-guide" aria-labelledby="mac-install-title">
+            <h3 id="mac-install-title">Then hang your charm</h3>
+            <ol class="install-steps">
+              <li><span>1</span><p>Open the downloaded DMG.</p></li>
+              <li><span>2</span><p>Drag <strong>Lucky Dangle</strong> into <strong>Applications</strong>.</p></li>
+              <li><span>3</span><p>Launch it and look up. Your charm drops in from the top of the screen.</p></li>
+            </ol>
+          </section>
+        </div>
+      </details>
+
+      {winInstaller && (
+        <details class="platform-card" id="windows-download" data-platform-card="windows">
+          <summary class="platform-summary">
+            <span class="platform-head">
+              <span class="platform-title">
+                <h2>Windows</h2>
+                <span class="current-platform" data-current-label="windows" hidden>This PC</span>
+              </span>
+              <span class="compatibility">Windows 10 or 11</span>
+            </span>
+            <svg class="platform-chevron" aria-hidden="true" viewBox="0 0 20 20">
+              <path d="m5 7.5 5 5 5-5" />
+            </svg>
+          </summary>
+
+          <div class="platform-content">
+            <a class="btn primary download-cta" href={`/windows/${winInstaller}`} download data-download-version={winVersion} data-download-platform="windows">
+              <svg class="download-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
+              </svg>
+              <span>Download for Windows</span>
+            </a>
+
+            <section class="install-guide" aria-labelledby="windows-install-title">
+              <h3 id="windows-install-title">Then hang your charm</h3>
+              <ol class="install-steps">
+                <li><span>1</span><p>Run the downloaded installer.</p></li>
+                <li><span>2</span><p>Launch Lucky Dangle and look up. Your charm drops in from the top of the screen.</p></li>
+              </ol>
+              <details class="windows-help">
+                <summary>If Windows asks for confirmation</summary>
+                <p>
+                  Choose <strong>More info</strong>, check that the publisher is
+                  <strong>Karthik Mahadevan B.V.</strong>, then choose <strong>Run anyway</strong>.
+                  The installer is signed; Windows can still show this notice for a new publisher.
+                </p>
+              </details>
+            </section>
+          </div>
+        </details>
+      )}
+      <span class="sr-only" data-platform-status aria-live="polite"></span>
+    </section>
+
+    <aside class="make-it-yours" data-make-it-yours hidden>
+      <div class="discount-copy">
+        <h2>Make it yours</h2>
+        <p>
+          One small flourish, once the charm is hanging: press this on the same
+          computer, and Lucky Dangle writes your name inside — so your charm
+          knows whose luck it holds.
+        </p>
+      </div>
+      <button type="button" class="btn primary" data-stamp-button>Make it yours</button>
+      <p class="stamp-hint" data-stamp-hint hidden>
+        Nothing happened? Install Lucky Dangle first, or update it
+        (<strong>Check for Updates</strong> in the charm's menu) — then press again.
+        Entirely optional: the charm brings the same luck either way.
+      </p>
+    </aside>
+
+    <aside class="discount-card">
+      <span class="discount-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 8h16v11H4zM4 8l2-4h14l-2 4M8 4 6 8m7-4-2 4m7-4-2 4" />
+        </svg>
+      </span>
+      <div class="discount-copy">
+        <h2>Share the luck, get 50% back</h2>
+        <p>Post a Lucky Dangle video. Reach 2,000 views and we’ll refund half your purchase.</p>
+      </div>
+      <a class="discount-link" href="/discount" target="_blank" rel="noopener" data-discount-link>See how it works</a>
+    </aside>
+
+    <section class="reel-inspo">
+      <h2>See what people are posting</h2>
+      <ReelStrip location="Download" />
+    </section>
+
+    <footer class="aftercare">
+      <p>Free updates are built in. <a href="/notes">See what has arrived.</a></p>
+      <p>Need a hand? Email <a href="mailto:hello@luckydangle.com">hello@luckydangle.com</a>.</p>
+      <p class="home-link"><a href="/" target="_blank" rel="noopener">Visit Lucky Dangle ↗</a></p>
+    </footer>
+  </main>
+</Base>
+
+<script>
+  import { track } from '@vercel/analytics';
+  import { detectDownloadPlatform } from '../lib/platform.mjs';
+
+  // Personalization is presentation only. New tokens carry just the display
+  // name; launch-era links carried "Full Name|ref" — both decode to a
+  // leading |-separated name.
+  const params = new URLSearchParams(window.location.search);
+  if (location.hash.startsWith('#gift=')) {
+    document.querySelector('.discount-card')?.setAttribute('hidden', '');
+  }
+  const token = params.get('d');
+  let buyerName = '';
+  if (token) {
+    try {
+      const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const name = new TextDecoder().decode(bytes).split('|')[0].trim();
+      if (name && name.length <= 60 && !/[<>\x00-\x1f]/.test(name)) {
+        buyerName = name;
+        const h1 = document.querySelector('.editorial-header h1');
+        if (h1) h1.textContent = `You're in luck, ${name}`;
+      }
+    } catch {}
+  }
+
+  // A friendly personalized filename: same signed bytes, warmer name. Only
+  // simple latin first names qualify; everyone else keeps the plain filename.
+  const firstName = buyerName.split(/\s+/)[0]?.replace(/[^A-Za-z0-9-]/g, '') || '';
+  if (firstName && firstName.length >= 2 && firstName.length <= 20) {
+    for (const link of document.querySelectorAll('[data-download-platform]')) {
+      const mac = link.dataset.downloadPlatform === 'mac';
+      link.setAttribute('download', mac
+        ? `LuckyDangle-for-${firstName}.dmg`
+        : `LuckyDangle-for-${firstName}-setup.exe`);
+    }
+  }
+
+  // Optional ownership stamp ("Make it yours"): only verified buyer links
+  // carry ?y=<signed stamp>. The button opens the installed app; the server
+  // signature is what prevents inventing an owner. Purely ceremonial — the
+  // app works identically without it.
+  const stamp = params.get('y');
+  const stampSection = document.querySelector('[data-make-it-yours]');
+  if (stamp && /^ldl1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(stamp) && stamp.length < 4096 && stampSection) {
+    stampSection.hidden = false;
+    const button = stampSection.querySelector('[data-stamp-button]');
+    if (location.hash.startsWith('#gift=') && buyerName && button) button.textContent = 'Make it ' + buyerName + '’s';
+    const hint = stampSection.querySelector('[data-stamp-hint]');
+    button?.addEventListener('click', () => {
+      try { track('Make It Yours Click', {}); } catch {}
+      window.location.href = `luckydangle://yours?license=${encodeURIComponent(stamp)}`;
+      if (hint) setTimeout(() => { hint.hidden = false; }, 1800);
+    });
+  }
+
+  for (const link of document.querySelectorAll('[data-download-version]')) {
+    link.addEventListener('click', (event) => {
+      const el = event.currentTarget;
+      try {
+        track('Download Click', { version: el.dataset.downloadVersion, platform: el.dataset.downloadPlatform });
+      } catch {}
+    });
+  }
+
+  // Platform signals only rank the likely installer. The other platform stays
+  // visible as a collapsed card because browser signals can be unavailable or spoofed.
+  const detectedPlatform = detectDownloadPlatform({
+    userAgentDataPlatform: navigator.userAgentData?.platform || '',
+    platform: navigator.platform,
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+  });
+  const experience = document.querySelector('[data-download-experience]');
+  const status = experience?.querySelector('[data-platform-status]');
+
+  function setInitialPlatform(platform) {
+    const requested = experience?.querySelector(`[data-platform-card="${platform}"]`);
+    if (!experience || !requested) return;
+
+    for (const card of experience.querySelectorAll('[data-platform-card]')) {
+      const selected = card === requested;
+      card.open = selected;
+      card.classList.toggle('is-detected', selected && platform === detectedPlatform);
+    }
+    experience.dataset.selectedPlatform = platform;
+
+    for (const label of experience.querySelectorAll('[data-current-label]')) {
+      label.hidden = label.dataset.currentLabel !== detectedPlatform;
+    }
+  }
+
+  for (const card of experience?.querySelectorAll('[data-platform-card]') || []) {
+    card.addEventListener('toggle', () => {
+      const platform = card.dataset.platformCard;
+      const platformName = platform === 'mac' ? 'Mac' : 'Windows';
+      if (status) status.textContent = `${platformName} download ${card.open ? 'expanded' : 'collapsed'}.`;
+    });
+  }
+
+  setInitialPlatform(detectedPlatform === 'mac' || detectedPlatform === 'windows' ? detectedPlatform : 'mac');
+
+  document.querySelector('[data-discount-link]')?.addEventListener('click', () => {
+    try { track('Discount Download Page Click'); } catch {}
+  });
+
+  if (detectedPlatform === 'mobile') {
+    for (const box of document.querySelectorAll('[data-send-to-mac]')) box.hidden = false;
+  }
+  document.querySelector('[data-send-link]')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const gift = /^#gift=([\w-]{32})$/.exec(location.hash);
+    const url = gift ? new URL('/gift/open#' + gift[1], location.origin).href
+      : button.dataset.sendLink + window.location.search;
+    const text = 'Your Lucky Dangle download — open this at your desk.';
+    try { track('Send To Mac Click', { location: button.dataset.sendLocation }); } catch {}
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Lucky Dangle', text, url }); return; }
+      catch (error) { if (error?.name === 'AbortError') return; }
+    }
+    window.location.href = 'mailto:?subject=' + encodeURIComponent('Your Lucky Dangle download')
+      + '&body=' + encodeURIComponent(text + '\n\n' + url);
+  });
+</script>
+
+<style>
+  .page { width: min(100%, 820px); margin: 0 auto; padding: 76px 24px 64px; }
+  .arrival { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 36px; }
+  .editorial-header { min-width: 0; }
+  .lead { margin: 24px 0 0; color: var(--ink); font-family: var(--serif); font-size: 1.34rem; }
+  .purchase-note { margin: 4px 0 0; color: var(--muted); font-size: 0.94rem; }
+  .app-icon {
+    display: block;
+    width: 112px;
+    height: 112px;
+    border-radius: 23%;
+    filter: drop-shadow(0 12px 18px color-mix(in srgb, #17244d 18%, transparent));
+    animation: icon-arrival 720ms cubic-bezier(0.16, 1, 0.3, 1) 1 both;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 15px 32px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: filter 160ms ease, transform 160ms ease;
+  }
+  .btn.primary { background: var(--accent-bg); color: var(--accent-ink); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent-bg) 17%, transparent); }
+  .btn.primary:hover { filter: brightness(0.94); transform: translateY(-1px); }
+  .download-cta { position: relative; isolation: isolate; width: 100%; overflow: hidden; gap: 10px; }
+  .download-cta > * { position: relative; z-index: 1; }
+  .download-icon {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .platform-card.is-detected .download-cta::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: -30% -18%;
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%);
+    transform: translateX(-115%);
+    animation: lucky-sheen 1.15s ease 520ms 1 both;
+    pointer-events: none;
+  }
+
+  .download-experience { display: grid; gap: 12px; margin-top: 42px; }
+  .platform-card {
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+    overflow: clip;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .platform-card[open] {
+    box-shadow: 0 18px 45px color-mix(in srgb, #17244d 7%, transparent);
+  }
+  .platform-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 92px;
+    padding: 22px 30px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .platform-summary::-webkit-details-marker { display: none; }
+  .platform-summary:hover .platform-chevron { color: var(--accent); }
+  .platform-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+    border-radius: 18px;
+  }
+  .platform-head { display: block; min-width: 0; }
+  .platform-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .page .platform-title h2 { margin: 0; color: var(--ink); font-size: 1.9rem; font-weight: 500; letter-spacing: -0.025em; }
+  .compatibility { display: block; margin-top: 4px; color: var(--muted); font-size: 0.86rem; }
+  .platform-chevron {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: color 160ms ease, transform 220ms ease;
+  }
+  .platform-card[open] .platform-chevron { transform: rotate(180deg); }
+  .platform-content {
+    padding: 0 30px 30px;
+    animation: card-reveal 220ms ease-out 1 both;
+  }
+  .current-platform {
+    padding: 4px 9px;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 7%, var(--card));
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  .current-platform[hidden] { display: none; }
+
+  .install-guide { margin-top: 27px; padding-top: 23px; border-top: 1px solid var(--line); }
+  .page .install-guide h3 { margin: 0 0 14px; color: var(--ink); font-size: 1.05rem; font-weight: 600; }
+  .install-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .install-steps li { display: grid; grid-template-columns: 25px 1fr; align-items: start; gap: 10px; }
+  .install-steps li > span {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 650;
+  }
+  .install-steps p { margin: 0; color: var(--muted); font-size: 0.91rem; line-height: 1.55; }
+  .windows-help { margin: 18px 0 0 35px; color: var(--muted); font-size: 0.86rem; }
+  .windows-help summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+  .windows-help p { margin: 9px 0 0; line-height: 1.55; }
+  .send-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .send-to-desk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin: 30px 0 0;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .send-to-desk[hidden] { display: none; }
+  .send-to-desk h2 { margin: 0; color: var(--ink); font-size: 1.02rem; }
+  .send-to-desk p { margin: 5px 0 0; color: var(--muted); font-size: 0.86rem; text-wrap: pretty; }
+  .send-button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+
+  .make-it-yours {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    margin-top: 48px;
+    padding: 26px 28px;
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--card) 89%, var(--gold));
+  }
+  .make-it-yours .stamp-hint {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft, var(--muted));
+  }
+  @media (max-width: 640px) {
+    .make-it-yours { grid-template-columns: 1fr; }
+  }
+
+  .discount-card[hidden] { display: none; }
+  .discount-card {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    margin-top: 48px;
+    padding: 26px 28px;
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--card) 89%, var(--gold));
+  }
+  .discount-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--gold) 18%, var(--card));
+    color: color-mix(in srgb, var(--gold) 76%, var(--ink));
+  }
+  .discount-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .discount-copy { min-width: 0; }
+  .reel-inspo { margin-top: 44px; }
+  .reel-inspo h2 {
+    margin: 0 0 16px;
+    font-size: 1.15rem;
+  }
+  .page .discount-card h2 { margin: 0 0 4px; color: var(--ink); font-size: 1.28rem; font-weight: 600; }
+  .discount-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .discount-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 15px;
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .discount-link:hover { background: color-mix(in srgb, var(--gold) 9%, transparent); }
+
+  .aftercare { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 7px; margin-top: 27px; color: var(--muted); font-size: 0.87rem; }
+  .aftercare p { margin: 0; }
+  .home-link { flex-basis: 100%; margin-top: 12px !important; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @keyframes icon-arrival {
+    from { opacity: 0; transform: translateY(-10px) rotate(-2deg) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+  }
+  @keyframes lucky-sheen {
+    from { transform: translateX(-115%); }
+    to { transform: translateX(115%); }
+  }
+  @keyframes card-reveal {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .page { padding: 52px 18px 48px; }
+    .arrival { grid-template-columns: minmax(0, 1fr) 72px; align-items: start; gap: 16px; }
+    .app-icon { width: 72px; height: 72px; }
+    .lead { margin-top: 19px; }
+    .download-experience { margin-top: 32px; }
+    .platform-card { border-radius: 17px; }
+    .platform-summary { min-height: 82px; padding: 18px 20px; }
+    .platform-summary:focus-visible { border-radius: 15px; }
+    .platform-content { padding: 0 20px 24px; }
+    .send-to-desk { flex-direction: column; align-items: stretch; }
+    .send-button { width: 100%; }
+    .discount-card { grid-template-columns: 38px 1fr; gap: 14px; margin-top: 38px; padding: 22px 20px; }
+    .discount-icon { width: 38px; height: 38px; }
+    .discount-link { grid-column: 2; justify-self: start; }
+    .aftercare { display: grid; gap: 8px; }
+    .home-link { margin-top: 10px !important; }
+  }
+  @media (max-width: 390px) {
+    .arrival { grid-template-columns: 1fr; }
+    .app-icon { grid-row: 1; margin-bottom: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-icon,
+    .platform-card.is-detected .download-cta::after,
+    .platform-content { animation: none; }
+    .btn,
+    .platform-card,
+    .platform-chevron { transition: none; }
+    .btn.primary:hover { transform: none; }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import Gift from '../../layouts/Gift.astro';
+---
+<Gift title="A little luck for you">
+  <h1>A little luck for you</h1>
+  <section id="card" hidden>
+    <p>Someone gave you Lucky Dangle. Choose a charm and hang it from the top of your Mac or Windows screen.</p>
+    <button id="desk" hidden>Send to my computer</button>
+    <input id="gift-url" aria-label="Gift link" readonly hidden />
+    <a class="action" id="download">Get Lucky Dangle</a>
+    <details id="personalize" hidden><summary>Add your name to the gift</summary>
+      <form><label for="name">Your name</label><input id="name" name="name" maxlength="60" required />
+        <p>This name will appear on the card and the optional ownership stamp.</p>
+        <button>Save name</button></form>
+    </details>
+  </section>
+</Gift>
+<script>
+  import { giftRequest, shareGift, showStatus } from '../../lib/gift-ui.mjs';
+  import { detectDownloadPlatform } from '../../lib/platform.mjs';
+  const token = location.hash.slice(1);
+  async function load(action = 'open', name = '') {
+    try {
+      const gift = await giftRequest({ action, name, token });
+      document.querySelector('h1').textContent = gift.name ? 'A little luck for ' + gift.name : 'A little luck for you';
+      document.querySelector('#download').href = gift.download;
+      document.querySelector('#personalize').hidden = Boolean(gift.name);
+      document.querySelector('#card').hidden = false;
+      showStatus('');
+    } catch (error) { showStatus(error.message); }
+  }
+  load();
+  const platform = detectDownloadPlatform(navigator);
+  if (platform === 'mobile') {
+    const button = document.querySelector('#desk');
+    button.hidden = false;
+    button.addEventListener('click', () => shareGift(location.href));
+  }
+  const form = document.querySelector('form');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    await load('name', new FormData(form).get('name'));
+  });
+</script>

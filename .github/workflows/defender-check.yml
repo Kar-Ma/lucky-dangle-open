@@ -1,0 +1,37 @@
+# Asks a windows-latest runner what Microsoft Defender thinks of an exe.
+# The Aug 23 lesson, kept: GitHub excludes C:\ and D:\ from Defender
+# wholesale, so exclusions must be removed and the file scanned outside
+# the work directory — and an EICAR control must come back "found 1
+# threats", or a clean result means the scanner never looked.
+name: Defender check
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL of the exe to scan
+        required: true
+        default: https://luckydangle.app/windows/LuckyDangle-1.0.0-setup.exe
+
+jobs:
+  scan:
+    runs-on: windows-latest
+    steps:
+      - name: Scan with Microsoft Defender
+        shell: powershell
+        run: |
+          Remove-MpPreference -ExclusionPath @('C:\', 'D:\') -ErrorAction Continue
+          Write-Host "Remaining exclusions:"
+          (Get-MpPreference).ExclusionPath
+          Update-MpSignature -ErrorAction Continue
+          $dir = 'C:\scan'
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          Invoke-WebRequest -Uri '${{ inputs.url }}' -OutFile "$dir\candidate.exe"
+          Get-FileHash "$dir\candidate.exe" -Algorithm SHA256 | Format-List
+          $e = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
+          Set-Content -Path "$dir\eicar.com" -Value $e -NoNewline -ErrorAction Continue
+          & 'C:\Program Files\Windows Defender\MpCmdRun.exe' -Scan -ScanType 3 -File "$dir\eicar.com" -DisableRemediation
+          Write-Host "EICAR scan exit code: $LASTEXITCODE (2 = threat found, scanner alive)"
+          & 'C:\Program Files\Windows Defender\MpCmdRun.exe' -Scan -ScanType 3 -File "$dir\candidate.exe" -DisableRemediation
+          Write-Host "Candidate scan exit code: $LASTEXITCODE (0 = clean, 2 = threat found)"
+          Get-MpComputerStatus | Select-Object AMEngineVersion, AntivirusSignatureVersion, RealTimeProtectionEnabled | Format-List
+          Get-MpThreatDetection | Format-List

@@ -1,0 +1,1834 @@
+---
+import GiftButton from '../components/GiftButton.astro';
+import Base from '../layouts/Base.astro';
+import Dangle from '../components/Dangle.astro';
+import MiniDangle from '../components/MiniDangle.astro';
+import ReelStrip from '../components/ReelStrip.astro';
+import { PUBLIC_CHARMS, charmBySlug } from '../lib/charms.mjs';
+import { locketDesigns, locketGeometry } from '../lib/photo-charms.mjs';
+
+const WINTER_CHARMS = ['snow-globe', 'mistletoe'].map(charmBySlug);
+const PHOTO_CHARMS = ['photo-print', 'locket'].map(charmBySlug);
+const GALLERY_CHARMS = PUBLIC_CHARMS.filter(c => !WINTER_CHARMS.includes(c) && !PHOTO_CHARMS.includes(c));
+
+// Live Stripe Managed Payments links for the Lucky and Extra Lucky tiers.
+// The INR pair exists because Stripe only offers UPI on payment links whose
+// price is denominated in INR — adaptive ₹ presentment on the multi-currency
+// links never shows it. detectCurrency() swaps the hrefs for Indian visitors.
+const BUY_URL = 'https://buy.stripe.com/00w28r4BTeQ90ow2Nr4wM00';
+const BUY_SUPPORTER_URL = 'https://buy.stripe.com/14A14ngkB6jD0ow2Nr4wM01';
+const BUY_URL_INR = 'https://buy.stripe.com/14A14nect37r8V2co14wM02';
+const BUY_SUPPORTER_URL_INR = 'https://buy.stripe.com/9B6dR95FXeQ92wE0Fj4wM03';
+
+---
+
+<Base
+  title="Lucky Dangle | A lucky charm for your screen"
+  description="Choose a lucky charm and hang it from the top of your screen, on Mac or Windows. It sways while you work, stays out of every click, and drops in when you call it."
+>
+  <Dangle />
+
+  <div class="content">
+    <header class="hero">
+      <h1 class="hero-title">
+        <span class="hero-title-base">Lucky Dangle</span>
+        <span class="hero-title-sweep" aria-hidden="true">Lucky Dangle</span>
+        <span class="hero-title-pointer" aria-hidden="true">Lucky Dangle</span>
+      </h1>
+      <p class="tagline">A lucky charm for your screen.</p>
+      <p class="sub">
+        Choose a charm and hang it from the top of your screen, on Mac or
+        Windows. It sways while you work, stays out of every click, and drops
+        in when you call it.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="#pricing" data-analytics-event="Pricing CTA Click">Get Lucky Dangle</a>
+        {import.meta.env.PUBLIC_GIFTS_ENABLED === '1' ? <GiftButton wrapped /> : <a class="btn ghost" href="#collection" data-analytics-event="Collection View Click">Meet the charms</a>}
+      </div>
+      <p class="fineprint">
+        Try the charm: grab it and give it a flick.
+        Or <a href="#keep-close" data-analytics-event="Keep Close Hero Click">hang someone you love</a>.
+      </p>
+    </header>
+
+    <main>
+      <section id="collection" class="collection">
+        <h2>Choose your charm</h2>
+        <p class="section-sub">
+          Pick a charm to hang on this page, then try its little ritual.
+        </p>
+        <div id="winter" role="region" aria-labelledby="winter-heading" class="winter-shelf">
+          <h3 id="winter-heading" class="collection-label">Winter keepsakes</h3>
+          <div class="winter-pair">
+            {WINTER_CHARMS.map(c => (
+              <article class="card winter-card" data-charm={c.slug}>
+                <button class="select-charm" data-select-charm={c.slug} aria-label={`Hang the ${c.name}`} aria-pressed="false"></button>
+                <div class="art"><MiniDangle charm={c} lean={c.slug === 'mistletoe' ? -3 : 2} /></div>
+                <div class="winter-copy">
+                  <span class="new-charm">New</span>
+                  <h4>{c.name}</h4>
+                  <p class="description">{c.description}</p>
+                  {c.slug === 'snow-globe' && <label class="winter-scene">Scene <select id="snow-scene"><option>Cabin</option><option>Bottlebrush pine</option><option>Canal town</option></select></label>}
+                  <button class="ritual-btn" data-ritual={c.slug} data-kind={c.ritual.kind}>{c.ritual.label}</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+        <div class="grid">
+          {GALLERY_CHARMS.map((c, i) => (
+            <article
+              class="card"
+              data-charm={c.slug}
+            >
+              <button
+                class="select-charm"
+                data-select-charm={c.slug}
+                aria-label={`Hang the ${c.name}`}
+                aria-pressed="false"
+              ></button>
+              <div class="art">
+                <MiniDangle charm={c} lean={i % 3 === 0 ? 2 : i % 3 === 1 ? -2.5 : 1.5} />
+              </div>
+              <h3>{c.name}</h3>
+              <span class="origin">{c.origin}</span>
+              <p class="description">{c.description}</p>
+              <button class="ritual-btn" data-ritual={c.slug} data-kind={c.ritual.kind} aria-expanded={c.slug === 'custom' ? 'false' : undefined}>
+                {c.ritual.label}
+              </button>
+              {c.slug === 'custom' && (
+                <div class="emoji-editor" id="emoji-editor" hidden>
+                  <span class="emoji-editor-mark" aria-hidden="true">✦</span>
+                  <input
+                    id="emoji-input"
+                    type="text"
+                    inputmode="text"
+                    autocomplete="off"
+                    placeholder="Paste one"
+                    maxlength="32"
+                    aria-label="Type or paste any emoji to hang it"
+                  />
+                  <button class="emoji-done" id="emoji-done" type="button" aria-label="Use this emoji">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="m5 10.4 3.1 3.1L15.5 6" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+        <p class="suggest">
+          Missing the charm you grew up with?
+          <a href="mailto:hello@luckydangle.com?subject=Suggest%20a%20dangle" data-analytics-event="Charm Suggestion Click">Suggest a dangle.</a>
+          New charms arrive in free updates.
+        </p>
+      </section>
+
+      <section id="keep-close" class="keep-close">
+        <h2>What if your lucky charm is someone you love?</h2>
+        <p class="section-sub">
+          A favourite person, a pet, or a memory, kept close as a photo print
+          or tucked inside a locket. Pick one to hang it on this page.
+        </p>
+        <div class="grid photo-grid">
+          {PHOTO_CHARMS.map((c, i) => (
+            <article class="card photo-card" data-charm={c.slug} data-photo-card={c.slug}>
+              <button class="select-charm" data-select-charm={c.slug}
+                aria-label={`Hang the ${c.name}`} aria-pressed="false"></button>
+              <div class="art"><MiniDangle charm={c} lean={i === 0 ? 2 : -2.5} /></div>
+              <h3>{c.name}</h3>
+              <span class="origin">Your memories</span>
+              <p class="description">{c.slug === 'photo-print'
+                ? 'Keep up to seven photos, each with a little note.'
+                : 'Someone you carry close, even here.'}</p>
+              <button class="ritual-btn" data-ritual={c.slug} data-kind={c.ritual.kind}>
+                {c.ritual.label}
+              </button>
+              <div class="kc-controls">
+                {c.slug === 'locket' && (
+                  <div class="kc-shapes" role="group" aria-label="Locket shape">
+                    {locketDesigns.map(d => (
+                      <button type="button" data-locket-choice={d} aria-pressed={d === 'heart' ? 'true' : 'false'}
+                        aria-label={`${d[0].toUpperCase() + d.slice(1)} locket`} title={d[0].toUpperCase() + d.slice(1)}>
+                        <img src={locketGeometry(d).lid} alt="" width="28" height="28" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div class="kc-try-intro" data-try-intro>
+                  <label class="kc-link">Add your photo
+                    <input type="file" accept="image/*" aria-label={`Add your photo to the ${c.name.toLowerCase()}`} data-try-file />
+                  </label>
+                </div>
+                <div class="kc-try-editor" data-try-editor hidden>
+                  <div class="kc-crop" data-try-crop role="img" tabindex="0"
+                    aria-label={`Your ${c.name.toLowerCase()} photo. Drag, or use the arrow keys, to choose what shows.`}></div>
+                  <label class="kc-zoom"><span>Zoom</span>
+                    <input type="range" min="1" max="4" step="0.01" value="1" data-try-zoom />
+                  </label>
+                  {c.slug === 'photo-print' && <label class="kc-note">
+                    <span>A little note <small>Optional</small></span>
+                    <input type="text" maxlength="40" autocomplete="off" placeholder="A few words" data-try-note />
+                  </label>}
+                  <p class="kc-try-hint" data-try-status role="status">Drag your photo to find the right spot.</p>
+                  <button type="button" class="ritual-btn" data-try-hang={c.slug}>Hang my photo</button>
+                  <div class="kc-try-secondary">
+                    <label class="kc-link">Change photo<input type="file" accept="image/*" aria-label={`Change the ${c.name.toLowerCase()} photo`} data-try-file /></label>
+                    <button type="button" class="kc-link" data-try-reset>Reset</button>
+                  </div>
+                </div>
+                <p class="kc-try-error" data-try-error role="alert" hidden></p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="suggest">Your photo stays in this browser tab. Nothing is uploaded.</p>
+      </section>
+
+      <section id="mac" class="mac">
+        <h2>At home on your Mac or PC</h2>
+        <p class="section-sub">
+          Lucky Dangle lives in the menu bar on Mac and the tray on Windows,
+          and leaves the rest of your machine alone.
+        </p>
+        <div class="mac-row">
+          <div class="macbook" aria-hidden="true">
+            <div class="screen" id="mac-screen">
+              <video
+                id="mac-demo"
+                class="mac-video"
+                src="/demo/mac-demo.mp4"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+              <div class="menubar">
+                <span class="mb-left"> <b>Lucky Dangle</b></span>
+                <span class="mb-right">🧿 <span class="mb-dim">⌁ 100%</span> Sat 7:07</span>
+              </div>
+              <div class="desktop">
+                <MiniDangle charm={charmBySlug('drishti-bommai')} lean={1.5} segmentScale={0.52} height={190} />
+              </div>
+            </div>
+            <div class="deck"></div>
+          </div>
+          <ul class="mac-points">
+            <li>Stays in the menu bar on Mac and the tray on Windows, with no Dock icon or open window.</li>
+            <li>Only the charm catches your cursor. Everything else clicks straight through.</li>
+            <li>Keyboard shortcuts dangle it or perform its ritual. On the Mac, choose your own.</li>
+            <li>Drag it along the top edge to re-hang it anywhere on your screen.</li>
+            <li>Meet every charm and its story in the built-in gallery.</li>
+            <li>New charms arrive through free, built-in updates.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="rituals" class="rituals">
+        <h2>Every day, and the big ones</h2>
+        <p class="section-sub">
+          Leave it there for company or call it down when the moment needs
+          something extra.
+        </p>
+        <div class="ritual-grid">
+          <article class="ritual">
+            <span class="ritual-glyph">🪟</span>
+            <div>
+              <h3>Keep it close</h3>
+              <p>
+                It hangs quietly at the top of your screen and never gets in
+                the way. On crowded days on the Mac, send it behind your
+                windows and it keeps watch from the desktop.
+              </p>
+            </div>
+          </article>
+          <article class="ritual">
+            <span class="ritual-glyph">⌨️</span>
+            <div>
+              <h3>Call it down</h3>
+              <p>
+                Hide it on ordinary days. Bring it back before a deploy,
+                demo, interview, or anything else that could use some luck.
+                Here, <kbd>⌃D</kbd> toggles it and <kbd>⌃S</kbd> performs its ritual.
+              </p>
+            </div>
+          </article>
+          <article class="ritual">
+            <span class="ritual-glyph">🎯</span>
+            <div>
+              <h3>Give it a ritual</h3>
+              <p>
+                Paint the daruma's eye. Replace a tired garland. Open the
+                locket. Every charm has one small thing it can do.
+              </p>
+            </div>
+          </article>
+          <article class="ritual">
+            <span class="ritual-glyph">💬</span>
+            <div>
+              <h3>Share the story</h3>
+              <p>
+                It shows up in screenshots and screen shares. When someone
+                asks, you have a story to tell.
+              </p>
+            </div>
+          </article>
+        </div>
+        <div class="bless">
+          <div>
+            <h3>Bless a moment</h3>
+            <p>
+              Lucky Dangle also listens for <code>luckydangle://</code>. Add
+              one line to a script, shortcut, or git hook and the charm comes
+              forward, drops in, and performs its ritual right on cue.
+            </p>
+          </div>
+          <div class="code-snippet">
+            <pre id="bless-command"><code># before a deploy, a demo, a big meeting
+open "luckydangle://bless"</code></pre>
+            <button class="copy-command" id="copy-command" type="button" aria-label="Copy command" title="Copy command">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <g class="copy-glyph">
+                  <rect x="7" y="6" width="9" height="10" rx="2" />
+                  <path d="M13 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
+                </g>
+                <path class="check-glyph" d="m4.5 10.3 3.3 3.3 7.7-8" />
+              </svg>
+            </button>
+            <span class="sr-only" id="copy-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="reels" class="reels">
+        <h2>Dangling in the wild</h2>
+        <p class="section-sub">
+          The lucky charms are finding their homes in screens around the world.
+        </p>
+        <ReelStrip location="Home" />
+        <p class="suggest">
+          Post your own and you can
+          <a href="/discount" data-analytics-event="Discount Reels Click">earn your money back</a>.
+        </p>
+      </section>
+
+      <section id="pricing" class="pricing">
+        <h2>Lucky pricing</h2>
+        <p class="section-sub" id="price-note">
+          You pay once and it’s yours forever.
+        </p>
+        <p class="limited-price-note" data-inr-offer hidden>
+          A little extra luck, for a limited time.
+        </p>
+        <div class="tiers">
+          <article class="tier">
+            <h3>Lucky</h3>
+            <div class="amount-row">
+              <s class="previous-amount" data-inr-offer hidden aria-label="Previously ₹777">₹777</s>
+              <p class="amount" data-price-base>$7.77</p>
+            </div>
+            <ul>
+              <li>All charms, plus any emoji or photo you want to hang</li>
+              <li>Every future charm and update</li>
+              <li>No subscription, no account, no license keys</li>
+            </ul>
+            <div class="tier-action">
+              <a class="btn primary" href={BUY_URL} data-href-inr={BUY_URL_INR} data-checkout-tier="Lucky" data-checkout-location="Pricing">Get Lucky Dangle</a>
+            </div>
+          </article>
+          <article class="tier supporter">
+            <h3 class="supporter-title">
+              <span class="supporter-title-base">Extra Lucky</span>
+              <span class="supporter-title-sweep" aria-hidden="true">Extra Lucky</span>
+            </h3>
+            <div class="amount-row">
+              <s class="previous-amount" data-inr-offer hidden aria-label="Previously ₹1,111">₹1,111</s>
+              <p class="amount" data-price-sup>$11.11</p>
+            </div>
+            <ul>
+              <li>Everything in Lucky</li>
+              <li>Your charm suggestion goes to the front of the queue</li>
+              <li>A little extra support for the person making it</li>
+              <li>Measurably more luck<sup>*</sup></li>
+            </ul>
+            <div class="tier-action">
+              <a class="btn primary" href={BUY_SUPPORTER_URL} data-href-inr={BUY_SUPPORTER_URL_INR} data-checkout-tier="Extra Lucky" data-checkout-location="Pricing">Be Extra Lucky</a>
+              <p class="asterisk"><sup>*</sup>not measurable</p>
+            </div>
+          </article>
+        </div>
+        {import.meta.env.PUBLIC_GIFTS_ENABLED === '1' && (
+          <article class="gift-card">
+            <div class="parcel" aria-hidden="true">
+              <img src="/gift-art/parcel.webp" alt="" width="200" height="200" loading="lazy" />
+              <div class="pendant"><i></i><img src="/charms/nazar.png" alt="" width="48" height="48" loading="lazy" /></div>
+            </div>
+            <div class="gift-copy">
+              <h3>Gift Lucky Dangle</h3>
+              <p>Give someone a little luck for their screen. Send it by email or share the gift link yourself.</p>
+              <GiftButton />
+            </div>
+          </article>
+        )}
+        <p class="asterisk" data-upi-note hidden>UPI available at checkout.</p>
+        <p class="purchase-note">
+          One purchase covers both platforms. On Mac, a direct download for macOS 14 or later, notarized by Apple. On Windows, a signed installer for Windows 10 and 11.
+          <span class="discount-nudge">Looking for a discount? <a href="/discount" data-analytics-event="Discount Pricing Click">There is a way.</a></span>
+        </p>
+        <!-- Phones only (revealed by script): 5,500 phone visitors a week
+             land here with no Mac in reach — give the page a way to travel. -->
+        <aside class="send-to-mac" data-send-to-mac hidden>
+          <div>
+            <h3>Reading this on your phone?</h3>
+            <p>
+              Lucky Dangle lives on a Mac or a Windows PC. Send yourself the
+              link — it will be waiting when you're back at the desk.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn ghost send-button"
+            data-send-link="https://luckydangle.app/"
+            data-send-location="Pricing"
+          >Send it to your desk</button>
+        </aside>
+      </section>
+
+      <section id="elsewhere" class="elsewhere-section">
+        <h2>Not on a Mac or PC?</h2>
+        <p class="section-sub">
+          Lucky Dangle hangs from Mac and Windows screens today. Tell me
+          where you'd like it next — Linux, iPhone, iPad or Android — and
+          you'll get one email when it's ready. That's all.
+        </p>
+        <a class="btn ghost" href="/elsewhere" data-analytics-event="Elsewhere Section Click">Tell me where →</a>
+      </section>
+    </main>
+
+    <footer>
+      <!-- Two lines on purpose: who made it and how to reach him, then the
+           pages. Every link is one word, so the row reads as a row rather
+           than a sentence that happens to be underlined in places. -->
+      <p class="footer-by">
+        Crafted with care and curiosity by <a href="https://karthikmahadevan.com" target="_blank" rel="noopener" aria-label="Karthik Mahadevan (opens in a new tab)">Karthik Mahadevan</a>
+        · <a href="mailto:hello@luckydangle.com">Email</a>
+      </p>
+      <p class="footer-links">
+        <a href="/discount" data-analytics-event="Discount Footer Click">Discount</a>
+        · <a href="/privacy">Privacy</a>
+        · <a href="/terms">Terms</a>
+        · <a href="/press" data-analytics-event="Press Page Click">Press</a>
+        · <a href="/notes" data-analytics-event="Whats New Click">Updates</a>
+        · <a href="/wallpapers">Wallpapers</a>
+        · <a href="/elsewhere" data-analytics-event="Elsewhere Footer Click">Elsewhere</a>
+      </p>
+      <div class="theme-switch" role="group" aria-label="Color theme">
+        <button data-theme-pick="light">Light</button>
+        <button data-theme-pick="dark">Dark</button>
+        <button data-theme-pick="auto">Auto</button>
+      </div>
+    </footer>
+  </div>
+</Base>
+
+<script>
+  import { track } from '@vercel/analytics';
+  import { detectCurrency, PRICES } from '../lib/currency.mjs';
+  import { cropRect, noteFits, photoCharmSvg } from '../lib/photo-charms.mjs';
+  import { loadPhoto, loadSample, cropToPng } from '../lib/photo-upload.mjs';
+  import { PRINT_SAMPLES, LOCKET_SAMPLE } from '../lib/photo-samples.mjs';
+
+  // Anonymous product signals only. Never add names, email addresses,
+  // typed emoji, or other visitor-provided text to analytics properties.
+  const trackEvent = (name, properties) => {
+    try { track(name, properties); } catch {}
+  };
+
+  for (const link of document.querySelectorAll('[data-checkout-tier]')) {
+    link.addEventListener('click', () => trackEvent('Checkout Click', {
+      tier: link.dataset.checkoutTier,
+      location: link.dataset.checkoutLocation,
+    }));
+  }
+  for (const link of document.querySelectorAll('[data-analytics-event]')) {
+    link.addEventListener('click', () => trackEvent(link.dataset.analyticsEvent));
+  }
+
+  // ---- Send it to your Mac (phones and iPads only) -------------------
+  // The share sheet is the whole mechanism: AirDrop, Messages, Mail, Notes —
+  // whichever bridge to the Mac the visitor already uses. Falls back to a
+  // prefilled email to self. No addresses touch us or the analytics.
+  const phoneish = /iPhone|iPad|Android/i.test(navigator.userAgent)
+    || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+  if (phoneish) {
+    for (const box of document.querySelectorAll('[data-send-to-mac]')) box.hidden = false;
+  }
+  for (const button of document.querySelectorAll('[data-send-link]')) {
+    button.addEventListener('click', async () => {
+      const url = button.dataset.sendLink;
+      const text = 'Lucky Dangle — a lucky charm that hangs from the top of your screen.';
+      trackEvent('Send To Mac Click', { location: button.dataset.sendLocation });
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Lucky Dangle', text, url }); return; }
+        catch (error) { if (error?.name === 'AbortError') return; }
+      }
+      window.location.href = 'mailto:?subject=' + encodeURIComponent('Lucky Dangle — for your desk')
+        + '&body=' + encodeURIComponent(text + '\n\n' + url);
+    });
+  }
+
+  const pricing = document.getElementById('pricing');
+  if (pricing && 'IntersectionObserver' in window) {
+    const pricingObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      trackEvent('Pricing Viewed');
+      pricingObserver.disconnect();
+    }, { threshold: 0.25 });
+    pricingObserver.observe(pricing);
+  }
+
+  // ---- Gallery selection: the cards drive the hanging charm ----------
+  import { sceneSrc } from '../lib/snowfall.mjs';
+  const scenePicker = document.getElementById('snow-scene');
+  if (scenePicker) {
+    const showScene = () => {
+      const image = scenePicker.closest('.card').querySelector('.art image');
+      image?.setAttribute('href', sceneSrc(scenePicker.value));
+    };
+    scenePicker.value = localStorage.getItem('ld-snow-scene') || 'Cabin';
+    if (!scenePicker.value) scenePicker.value = 'Cabin';
+    showScene();
+    scenePicker.addEventListener('change', () => {
+      localStorage.setItem('ld-snow-scene', scenePicker.value);
+      showScene();
+      window.__dangle?.setSnowScene();
+    });
+  }
+  const cards = document.querySelectorAll('.card[data-charm]');
+  const selectButtons = document.querySelectorAll('.select-charm[data-select-charm]');
+  const emojiEditor = document.getElementById('emoji-editor');
+  const emojiInput = document.getElementById('emoji-input');
+  const emojiDone = document.getElementById('emoji-done');
+
+  const sync = (slug) => {
+    for (const card of cards) {
+      card.classList.toggle('selected', card.dataset.charm === slug);
+    }
+    for (const button of selectButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.selectCharm === slug));
+    }
+  };
+
+  document.addEventListener('ld-charm', (e) => {
+    sync(e.detail.slug);
+    const locketButton = document.querySelector('.ritual-btn[data-ritual="locket"]');
+    if (locketButton) locketButton.textContent = e.detail.slug === 'locket' && e.detail.photoOpened ? 'Close the locket' : 'Open the locket';
+  });
+
+  for (const button of selectButtons) {
+    button.addEventListener('click', () => {
+      trackEvent('Charm Selected', { charm: button.dataset.selectCharm });
+      window.__dangle?.select(button.dataset.selectCharm);
+    });
+  }
+
+  // The emoji card opens a compact composed editor in the ritual control's
+  // place. The hanging look above stays untouched.
+  const emojiBtn = document.querySelector('.ritual-btn[data-kind="emoji"]');
+  const flipToField = () => {
+    if (!emojiBtn || !emojiEditor || !emojiInput) return;
+    emojiBtn.hidden = true;
+    emojiBtn.setAttribute('aria-expanded', 'true');
+    emojiEditor.hidden = false;
+    emojiInput.value = window.__dangle?.current().glyph ?? '';
+    emojiInput.focus();
+    emojiInput.select();
+  };
+  const flipToButton = () => {
+    if (!emojiBtn || !emojiEditor) return;
+    emojiEditor.hidden = true;
+    emojiBtn.hidden = false;
+    emojiBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  // The ritual buttons: perform the charm's ritual on the hanging dangle,
+  // switching to that charm first if it isn't the one hanging. The emoji
+  // card's button flips into the type-an-emoji field instead.
+  for (const btn of document.querySelectorAll('.ritual-btn[data-ritual]')) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      trackEvent('Ritual Used', {
+        charm: btn.dataset.ritual,
+        ritual: btn.dataset.kind,
+      });
+      if (btn.dataset.kind === 'emoji') {
+        window.__dangle?.select('custom');
+        flipToField();
+        return;
+      }
+      window.__dangle?.ritual(btn.dataset.ritual);
+    });
+  }
+
+  // The daruma's button narrates its wish cycle.
+  document.addEventListener('ld-charm', (e) => {
+    const btn = document.querySelector('.ritual-btn[data-kind="daruma"]');
+    if (btn && e.detail.darumaLabel) btn.textContent = e.detail.darumaLabel;
+  });
+
+  emojiInput?.addEventListener('input', () => {
+    if (window.__dangle?.setEmoji(emojiInput.value)) {
+      window.__dangle.select('custom');
+    }
+  });
+  emojiInput?.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      flipToButton();
+      emojiBtn?.focus();
+    }
+  });
+  emojiEditor?.addEventListener('click', (e) => e.stopPropagation());
+  emojiEditor?.addEventListener('focusout', (e) => {
+    if (!emojiEditor.contains(e.relatedTarget)) flipToButton();
+  });
+  emojiDone?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    flipToButton();
+    emojiBtn?.focus();
+  });
+
+  // Copy the complete bless-a-moment snippet and give quiet inline feedback.
+  const copyButton = document.getElementById('copy-command');
+  const copyStatus = document.getElementById('copy-status');
+  const blessCommand = document.getElementById('bless-command');
+  // Windows has no `open`; show the command its shells actually know.
+  // The copy button reads textContent, so the swap fixes copying too.
+  if (/Windows/i.test(navigator.userAgent)) {
+    const code = blessCommand?.querySelector('code');
+    if (code) code.textContent = '# before a deploy, a demo, a big meeting\nstart luckydangle://bless';
+  }
+  let copyReset;
+  copyButton?.addEventListener('click', async () => {
+    const text = blessCommand?.textContent?.trim();
+    if (!text || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      trackEvent('Command Copied');
+      copyButton.classList.add('copied');
+      copyButton.setAttribute('aria-label', 'Copied');
+      copyButton.setAttribute('title', 'Copied');
+      if (copyStatus) copyStatus.textContent = 'Command copied';
+      clearTimeout(copyReset);
+      copyReset = setTimeout(() => {
+        copyButton.classList.remove('copied');
+        copyButton.setAttribute('aria-label', 'Copy command');
+        copyButton.setAttribute('title', 'Copy command');
+        if (copyStatus) copyStatus.textContent = '';
+      }, 1800);
+    } catch {}
+  });
+
+  // Gold behaves like a material catching light, not a second action color.
+  // Precise pointers can move a narrow reflection through the title and across
+  // the supporter edge. Touch and reduced-motion visitors keep the static metal.
+  const precisePointer = matchMedia('(pointer: fine)').matches;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heroTitle = document.querySelector('.hero-title');
+  let titleShineFrame = 0;
+  heroTitle?.addEventListener('pointermove', (e) => {
+    if (!precisePointer || reduceMotion || titleShineFrame) return;
+    const pointerX = e.clientX;
+    const pointerY = e.clientY;
+    titleShineFrame = requestAnimationFrame(() => {
+      const rect = heroTitle.getBoundingClientRect();
+      const x = ((pointerX - rect.left) / rect.width) * 100;
+      const y = ((pointerY - rect.top) / rect.height) * 100;
+      heroTitle.style.setProperty('--title-shine-x', `${Math.min(Math.max(x, 0), 100)}%`);
+      heroTitle.style.setProperty('--title-shine-y', `${Math.min(Math.max(y, 0), 100)}%`);
+      titleShineFrame = 0;
+    });
+  });
+  heroTitle?.addEventListener('pointerleave', () => {
+    heroTitle.style.setProperty('--title-shine-x', '35%');
+    heroTitle.style.setProperty('--title-shine-y', '45%');
+  });
+
+  const supporterTier = document.querySelector('.tier.supporter');
+  let supporterShineFrame = 0;
+  supporterTier?.addEventListener('pointermove', (e) => {
+    if (!precisePointer || reduceMotion || supporterShineFrame) return;
+    const pointerX = e.clientX;
+    const pointerY = e.clientY;
+    supporterShineFrame = requestAnimationFrame(() => {
+      const rect = supporterTier.getBoundingClientRect();
+      const x = ((pointerX - rect.left) / rect.width) * 100;
+      const y = ((pointerY - rect.top) / rect.height) * 100;
+      supporterTier.style.setProperty('--shine-x', `${Math.min(Math.max(x, 0), 100)}%`);
+      supporterTier.style.setProperty('--shine-y', `${Math.min(Math.max(y, 0), 100)}%`);
+      supporterShineFrame = 0;
+    });
+  });
+  supporterTier?.addEventListener('pointerleave', () => {
+    supporterTier.style.setProperty('--shine-x', '50%');
+    supporterTier.style.setProperty('--shine-y', '0%');
+  });
+
+  sync(window.__dangle?.current().slug ?? 'nazar');
+
+  // ---- What if your lucky charm is someone you love? -----------------
+  // Static gallery cards share the app's artwork. Their controls drive the
+  // one hanging page charm. Photos are decoded locally and kept in memory.
+  for (const card of document.querySelectorAll('[data-photo-card]')) {
+    const slug = card.dataset.photoCard;
+    let locketDesign = 'heart';
+    let samplePhoto = null;
+    let own = null;
+    let ownNote = '';
+    const photo = () => {
+      if (slug === 'locket') return { url: own ? cropToPng(own.source, own.crop) : samplePhoto?.url, design: locketDesign };
+      return own ? { items: [{ url: cropToPng(own.source, own.crop), note: ownNote }] } : samplePhoto;
+    };
+    const showPhotos = () => {
+      const value = photo();
+      card.querySelector('.mini-dangle .ldm-shadow').innerHTML = photoCharmSvg(slug, value);
+      window.__dangle?.setPhoto(slug, value);
+      if (slug === 'photo-print') card.querySelector('[data-ritual]').textContent = own ? 'Rehang the photo' : 'Hang the next photo';
+    };
+    const sample = async (s) => {
+      const source = await loadSample(s.src);
+      try { return { url: cropToPng(source, s.crop), note: s.note }; }
+      finally { source.close?.(); }
+    };
+    (async () => {
+      try {
+        samplePhoto = slug === 'photo-print'
+          ? { items: await Promise.all(PRINT_SAMPLES.map(sample)) }
+          : await sample(LOCKET_SAMPLE);
+        if (!own) showPhotos();
+      } catch (err) { console.error('[keep-close] samples', err); }
+    })();
+    for (const btn of card.querySelectorAll('[data-locket-choice]')) {
+      btn.addEventListener('click', () => {
+        locketDesign = btn.dataset.locketChoice;
+        for (const b of card.querySelectorAll('[data-locket-choice]')) b.setAttribute('aria-pressed', String(b === btn));
+        showPhotos();
+        window.__dangle?.select(slug);
+      });
+    }
+
+    // Try your own photo.
+    const tryIntro = card.querySelector('[data-try-intro]');
+    const tryEditor = card.querySelector('[data-try-editor]');
+    const tryCrop = card.querySelector('[data-try-crop]');
+    const tryZoom = card.querySelector('[data-try-zoom]');
+    const tryNote = card.querySelector('[data-try-note]');
+    const tryStatus = card.querySelector('[data-try-status]');
+    const tryError = card.querySelector('[data-try-error]');
+    const STATUS = 'Drag your photo to find the right spot.';
+    let ownUrl = null;            // object URL for the crop pad's background
+
+    // The crop pad shows the same square the charms will: the photo as a
+    // background, sized and offset from the shared crop maths.
+    const paintCrop = () => {
+      if (!own) return;
+      const { width: w, height: h } = own.source;
+      const r = cropRect(w, h, own.crop);
+      const pad = tryCrop.clientWidth || 1;
+      const k = pad / r.width;
+      tryCrop.style.backgroundSize = `${(w * k).toFixed(1)}px ${(h * k).toFixed(1)}px`;
+      tryCrop.style.backgroundPosition = `${(-r.x * k).toFixed(1)}px ${(-r.y * k).toFixed(1)}px`;
+    };
+    // Re-rendering the charms costs a canvas encode, so do it once a frame.
+    let pending = 0;
+    const refresh = () => {
+      paintCrop();
+      if (pending) return;
+      pending = requestAnimationFrame(() => { pending = 0; showPhotos(); });
+    };
+
+    const choose = async (input) => {
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      tryError.hidden = true;
+      try {
+        const source = await loadPhoto(file);
+        // The pad draws from an upright, resized copy, never the raw file.
+        const canvas = document.createElement('canvas');
+        canvas.width = source.width; canvas.height = source.height;
+        canvas.getContext('2d').drawImage(source, 0, 0);
+        const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.9));
+        if (!blob) { source.close?.(); throw new Error('That photo didn’t open. Try another photo.'); }
+        own?.source.close?.();
+        if (ownUrl) URL.revokeObjectURL(ownUrl);
+        ownUrl = URL.createObjectURL(blob);
+        tryCrop.style.backgroundImage = `url("${ownUrl}")`;
+        own = { source, crop: { x: 0.5, y: 0.45, zoom: 1 } };
+        tryZoom.value = '1';
+        tryIntro.hidden = true;
+        tryEditor.hidden = false;
+        tryStatus.textContent = STATUS;
+        tryCrop.focus({ preventScroll: true });
+        trackEvent('Own Photo Chosen');
+        refresh();
+      } catch (err) {
+        tryError.textContent = err?.message || 'That photo didn’t open. Try a JPEG or PNG.';
+        tryError.hidden = false;
+      }
+    };
+    for (const input of card.querySelectorAll('[data-try-file]')) {
+      input.addEventListener('change', () => choose(input));
+    }
+
+    // Dragging moves the photo under the square, like the apps' editors.
+    let cropDrag = null;
+    tryCrop?.addEventListener('pointerdown', (e) => {
+      if (!own) return;
+      e.preventDefault();
+      tryCrop.setPointerCapture(e.pointerId);
+      cropDrag = { x: e.clientX, y: e.clientY, crop: { ...own.crop } };
+    });
+    tryCrop?.addEventListener('pointermove', (e) => {
+      if (!cropDrag || !own) return;
+      const { width: w, height: h } = own.source;
+      const side = cropRect(w, h, own.crop).width;
+      const k = side / (tryCrop.clientWidth || 1);
+      const clamp = (v) => Math.min(Math.max(v, 0), 1);
+      own.crop.x = clamp(cropDrag.crop.x - ((e.clientX - cropDrag.x) * k) / w);
+      own.crop.y = clamp(cropDrag.crop.y - ((e.clientY - cropDrag.y) * k) / h);
+      refresh();
+    });
+    const endCropDrag = () => { cropDrag = null; };
+    tryCrop?.addEventListener('pointerup', endCropDrag);
+    tryCrop?.addEventListener('pointercancel', endCropDrag);
+    tryCrop?.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!step || !own) return;
+      e.preventDefault();
+      const clamp = (v) => Math.min(Math.max(v, 0), 1);
+      own.crop.x = clamp(own.crop.x + step[0] * 0.02);
+      own.crop.y = clamp(own.crop.y + step[1] * 0.02);
+      refresh();
+    });
+    tryZoom?.addEventListener('input', () => {
+      if (!own) return;
+      own.crop.zoom = Number(tryZoom.value);
+      refresh();
+    });
+
+    const caveat = document.createElement('canvas').getContext('2d');
+    const measureNote = (text) => { caveat.font = '10px Caveat'; return caveat.measureText(text).width; };
+    tryNote?.addEventListener('input', () => {
+      const text = tryNote.value;
+      if (text && !noteFits(text, measureNote)) {
+        tryStatus.textContent = 'A shorter note will fit the paper better. Try a few words.';
+        tryNote.setAttribute('aria-invalid', 'true');
+        card.querySelector('[data-try-hang]').disabled = true;
+        return;
+      }
+      tryStatus.textContent = STATUS;
+      tryNote.removeAttribute('aria-invalid');
+      card.querySelector('[data-try-hang]').disabled = false;
+      ownNote = text;
+      refresh();
+    });
+
+    for (const btn of card.querySelectorAll('[data-try-hang]')) {
+      btn.addEventListener('click', () => {
+        if (!own) return;
+        const slug = btn.dataset.tryHang;
+        trackEvent('Own Photo Hung', { charm: slug });
+        showPhotos();
+        window.__dangle?.showPhoto(slug);
+        tryStatus.textContent = slug === 'locket'
+          ? 'Your locket is hanging at the top of the page.'
+          : 'Your print is hanging at the top of the page.';
+        // Below the desktop breakpoint the page's charm lives in the hero.
+        if (!matchMedia('(min-width: 1000px)').matches) {
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+      });
+    }
+
+    card.querySelector('[data-try-reset]')?.addEventListener('click', () => {
+      own?.source.close?.();
+      own = null;
+      ownNote = '';
+      if (tryNote) { tryNote.value = ''; tryNote.removeAttribute('aria-invalid'); }
+      card.querySelector('[data-try-hang]').disabled = false;
+      tryError.hidden = true;
+      if (ownUrl) { URL.revokeObjectURL(ownUrl); ownUrl = null; }
+      tryCrop.style.backgroundImage = '';
+      tryEditor.hidden = true;
+      tryIntro.hidden = false;
+      showPhotos();
+      card.querySelector('[data-try-intro] input')?.focus();
+    });
+    addEventListener('resize', paintCrop);
+  }
+
+  // ---- Lucky pricing, in the visitor's own currency ------------------
+  const cur = detectCurrency({
+    languages: navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language],
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+  });
+  const p = PRICES[cur];
+  for (const el of document.querySelectorAll('[data-price-base]')) el.textContent = p.base;
+  for (const el of document.querySelectorAll('[data-price-sup]')) el.textContent = p.sup;
+
+  // Indian visitors check out through the INR-native links, where Stripe
+  // offers UPI. Same detection as the displayed price, so they always agree.
+  if (cur === 'INR') {
+    for (const el of document.querySelectorAll('[data-inr-offer]')) {
+      el.removeAttribute('hidden');
+    }
+    for (const el of document.querySelectorAll('[data-href-inr]')) {
+      el.setAttribute('href', el.dataset.hrefInr);
+    }
+    document.querySelector('[data-upi-note]')?.removeAttribute('hidden');
+  }
+
+  // ---- Theme switcher: light / dark / follow the system ----------------
+  const themeBtns = document.querySelectorAll('[data-theme-pick]');
+  const syncTheme = () => {
+    const cur = document.documentElement.dataset.theme ?? 'auto';
+    for (const b of themeBtns) b.classList.toggle('on', b.dataset.themePick === cur);
+  };
+  for (const b of themeBtns) {
+    b.addEventListener('click', () => {
+      const pick = b.dataset.themePick;
+      if (pick === 'auto') {
+        delete document.documentElement.dataset.theme;
+        try { localStorage.removeItem('ld-theme'); } catch {}
+      } else {
+        document.documentElement.dataset.theme = pick;
+        try { localStorage.setItem('ld-theme', pick); } catch {}
+      }
+      syncTheme();
+    });
+  }
+  syncTheme();
+
+  // ---- The MacBook plays a real screen recording when one exists -------
+  // Drop a loop at site/public/demo/mac-demo.mp4 (16:10, a few seconds of
+  // charm-swapping and rituals); until then the static vignette stands in.
+  const demo = document.getElementById('mac-demo');
+  const screen = document.getElementById('mac-screen');
+  demo?.addEventListener('loadeddata', () => screen?.classList.add('has-video'));
+  demo?.addEventListener('error', () => demo.remove());
+</script>
+
+<style>
+  /* The persistent dangle owns the right-hand lane; content keeps left. */
+  .content { position: relative; }
+  @media (min-width: 1000px) {
+    .content {
+      --content-left: clamp(72px, 6vw, 104px);
+      padding-right: clamp(320px, 30vw, 430px);
+    }
+  }
+
+  .hero {
+    max-width: 640px;
+    padding: 22vh 24px 96px var(--content-left, 48px);
+    min-height: 72vh;
+    box-sizing: border-box;
+  }
+  @media (max-width: 999px) {
+    .hero { padding: 400px 24px 64px; }
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 5.7rem);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    margin: 0 0 4px;
+    text-wrap: balance;
+  }
+  .hero-title {
+    --title-shine-x: 35%;
+    --title-shine-y: 45%;
+    position: relative;
+    display: table;
+    color: var(--gold);
+  }
+  .hero-title-base,
+  .hero-title-sweep,
+  .hero-title-pointer {
+    display: block;
+    /* background-clip paints only inside each layer's box. Give Iowan's
+       descenders a small painted gutter so y/g stay metallic below baseline. */
+    padding-bottom: 0.16em;
+    color: var(--gold);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-title-base {
+    margin-bottom: -0.16em;
+    background: var(--title-metal-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.35px var(--metal-stroke);
+    text-shadow: var(--metal-shadow);
+  }
+  .hero-title-sweep,
+  .hero-title-pointer {
+    position: absolute;
+    inset: 0 0 -0.16em;
+    pointer-events: none;
+  }
+  .hero-title-sweep {
+    background-image: linear-gradient(
+      104deg,
+      transparent 36%,
+      rgba(255, 246, 196, 0.08) 43%,
+      var(--metal-sheen) 49%,
+      var(--metal-sheen-warm) 53%,
+      transparent 61%
+    );
+    background-size: 250% 100%;
+    background-position: 145% 0;
+    animation: title-metal-sweep 6.8s cubic-bezier(0.42, 0, 0.28, 1) infinite;
+  }
+  .hero-title-pointer {
+    background-image: radial-gradient(
+      ellipse 14% 125% at var(--title-shine-x) var(--title-shine-y),
+      var(--metal-sheen) 0%,
+      var(--metal-sheen-warm) 38%,
+      transparent 74%
+    );
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  @keyframes title-metal-sweep {
+    0%, 18% { background-position: 145% 0; }
+    48%, 100% { background-position: -55% 0; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-title:hover .hero-title-pointer { opacity: 1; }
+  }
+  .tagline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--muted);
+    margin: 12px 0 24px;
+  }
+  .sub {
+    color: var(--muted);
+    margin: 0 0 32px;
+    max-width: 50ch;
+  }
+  .cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .btn.primary {
+    background: var(--accent-bg);
+    color: var(--accent-ink);
+    box-shadow: 0 4px 14px rgba(33, 64, 191, 0.28);
+  }
+  @media (max-width: 480px) {
+    .hero .cta { gap: 8px; }
+    .hero .cta .btn { padding: 10px 13px; font-size: .86rem; min-height: 44px; display: inline-flex; align-items: center; }
+  }
+  .btn.primary:hover { filter: brightness(0.92); }
+  .btn.ghost {
+    color: var(--ink);
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .fineprint {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 18px;
+    line-height: 1.7;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  main { padding: 0 24px 0 var(--content-left, 48px); }
+  @media (max-width: 999px) { main { padding: 0 24px; } }
+  section {
+    max-width: 900px;
+    padding: 64px 0;
+  }
+  section h2 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+  .section-sub {
+    color: var(--muted);
+    margin: 0 0 36px;
+    text-wrap: pretty;
+  }
+  kbd {
+    font-family: var(--sans);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.85em;
+  }
+
+  /* The museum grid, matching the settings-window gallery — each card a
+     hanging mini, selectable like the app's Choose-a-charm. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 1250px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 10px 18px 20px;
+    text-align: center;
+    cursor: pointer;
+    /* Clips the minis' overshooting threads exactly at the frame edge. */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--gold) 46%, transparent) 0%,
+      transparent 24%,
+      color-mix(in srgb, var(--gold) 72%, transparent) 42%,
+      color-mix(in srgb, var(--gold) 78%, white) 50%,
+      color-mix(in srgb, var(--gold) 72%, transparent) 58%,
+      transparent 76%,
+      color-mix(in srgb, var(--gold) 46%, transparent) 100%
+    );
+    background-size: 240% 100%;
+    background-position: 108% 0;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.34;
+    transition: opacity 0.24s ease, background-position 0.55s ease;
+    pointer-events: none;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(27, 36, 64, 0.08);
+  }
+  .card:hover::after {
+    opacity: 0.9;
+    background-position: 42% 0;
+  }
+  .card.selected {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 6px 18px rgba(33, 64, 191, 0.12),
+      0 0 24px color-mix(in srgb, var(--gold) 16%, transparent);
+  }
+  .card.selected::after {
+    opacity: 0.94;
+    background-position: 58% 0;
+  }
+  .card:has(.select-charm:focus-visible) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .select-charm {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+  .select-charm:focus { outline: none; }
+  .card .art {
+    height: 205px;
+    overflow: visible;
+    margin-bottom: 6px;
+  }
+  .card h3 { font-size: 1.12rem; margin: 0 0 6px; }
+  .origin {
+    display: inline-block;
+    align-self: center;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--card) 82%, var(--bg));
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .description {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    margin: 0 0 16px;
+  }
+  /* The app's warm-orange New capsule (SettingsView / settings.css). */
+  .new-charm {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #99470e;
+    background: #99470e1f;
+    pointer-events: none;
+  }
+  :global(html[data-theme='dark']) .new-charm { color: #f5b86b; background: #f5b86b1f; }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme='light'])) .new-charm { color: #f5b86b; background: #f5b86b1f; }
+  }
+
+  .winter-shelf { margin-bottom: 24px; scroll-margin-top: 24px; }
+  .collection-label {
+    display: flex; align-items: center; gap: 14px;
+    margin: 0 0 12px; font-size: 1.18rem; font-style: italic;
+  }
+  .collection-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .winter-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .winter-card {
+    display: grid; grid-template-columns: clamp(70px, 28%, 125px) minmax(0, 1fr);
+    align-items: center; padding: 0; text-align: left;
+    background: color-mix(in srgb, var(--card) 94%, #80b0a0);
+  }
+  .winter-card .art { align-self: start; display: grid; justify-content: center; margin: 0; height: auto; }
+  .winter-copy { padding: 32px 18px 20px 0; }
+  .winter-copy h4 { font: 600 1.35rem/1.2 var(--serif); margin: 0 0 6px; }
+  .winter-copy .description { margin-bottom: 12px; }
+  .winter-scene { position: relative; z-index: 2; display: block; width: fit-content; margin-bottom: 10px; font-size: .8rem; color: var(--muted); }
+  .winter-scene select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 4px; max-width: 100%; }
+  @media (max-width: 760px) { .winter-pair { grid-template-columns: 1fr; gap: 12px; } }
+  /* ---- What if your lucky charm is someone you love? ---------------- */
+  .photo-grid { align-items: start; }
+  .photo-card .description { min-height: 4.65em; }
+  .kc-controls { position: relative; z-index: 2; margin-top: 12px; min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end; cursor: default; }
+  .kc-controls p { margin: 0; }
+  .kc-controls input { min-width: 0; }
+  .kc-shapes {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 0 4px;
+  }
+  .kc-shapes button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .kc-shapes button img { width: 28px; height: 28px; object-fit: contain; }
+  .kc-shapes button:hover { border-color: var(--line); }
+  .kc-shapes button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+  .kc-shapes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .kc-try-intro { text-align: center; }
+  .kc-try-hint { color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+  .kc-try-intro[hidden], .kc-try-editor[hidden], .kc-try-error[hidden] { display: none; }
+  .kc-controls input[type='file'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .kc-try-editor { display: grid; gap: 12px; padding-top: 10px; text-align: left; }
+  .kc-crop {
+    width: min(168px, 100%);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    border-radius: 10px;
+    background-color: var(--line);
+    background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    cursor: grab;
+    touch-action: none;
+  }
+  .kc-crop:active { cursor: grabbing; }
+  .kc-crop:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .kc-zoom, .kc-note {
+    display: grid;
+    gap: 4px;
+    font: 600 0.8rem var(--sans);
+    color: var(--ink);
+  }
+  .kc-zoom { grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+  .kc-zoom input { accent-color: var(--accent); }
+  .kc-note small { color: var(--muted); font-weight: 500; }
+  .kc-note input {
+    font: 1.2rem 'Caveat', cursive;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .kc-note input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .kc-try-secondary { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .kc-try-editor .ritual-btn:disabled { opacity: 0.5; cursor: default; }
+  .kc-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: 500 0.82rem var(--sans);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .kc-link:focus-within, .kc-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .photo-card :global(.mini-dangle text) { font-family: 'Caveat', cursive; }
+  .kc-try-error { margin-top: 10px !important; color: #b3261e; font-size: 0.85rem; }
+
+  .ritual-btn {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+    align-self: center;
+    min-height: 44px;
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: var(--sans);
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .ritual-btn:hover {
+    background: var(--accent-bg);
+    color: var(--accent-ink);
+  }
+  .ritual-btn:focus-visible,
+  .emoji-done:focus-visible,
+  .copy-command:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  /* The emoji ritual opens a compact editor with its own completion control,
+     so the state feels composed instead of turning into a bare text field. */
+  .emoji-editor {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+    align-self: center;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 4px 3px 10px;
+    box-sizing: border-box;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: 0 5px 16px rgba(33, 64, 191, 0.12);
+  }
+  .emoji-editor[hidden] { display: none; }
+  .emoji-editor:focus-within {
+    box-shadow: 0 0 0 2px rgba(33, 64, 191, 0.14), 0 5px 16px rgba(33, 64, 191, 0.12);
+  }
+  .emoji-editor-mark {
+    color: var(--gold);
+    font-size: 0.74rem;
+    line-height: 1;
+  }
+  #emoji-input {
+    width: 84px;
+    padding: 5px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  #emoji-input:focus { outline: none; }
+  #emoji-input::placeholder { color: var(--muted); opacity: 0.8; }
+  .emoji-done {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent-ink);
+    cursor: pointer;
+  }
+  .emoji-done svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .suggest {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 32px;
+    text-wrap: pretty;
+  }
+  .suggest a,
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .suggest a { font-weight: 600; }
+  .suggest a:hover,
+  footer a:hover { opacity: 0.78; }
+  .suggest a:focus-visible,
+  footer a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  /* Rituals */
+  .ritual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 720px) { .ritual-grid { grid-template-columns: 1fr; } }
+  .ritual {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .ritual-glyph { font-size: 34px; flex-shrink: 0; width: 46px; text-align: center; }
+  .ritual h3 { font-size: 1rem; margin: 0 0 3px; }
+  .ritual p { color: var(--muted); font-size: 0.9rem; margin: 0; }
+  .bless {
+    margin-top: 24px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    /* Fixed night-blue in both themes: it's a terminal, not a card. */
+    background: #1b2440;
+    color: #eef1f8;
+    border-radius: 16px;
+    padding: 24px 28px;
+    flex-wrap: wrap;
+  }
+  .bless h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .bless p { margin: 0; color: #aab3c8; font-size: 0.92rem; max-width: 40ch; }
+  .bless code { color: #ffd97a; }
+  .bless pre {
+    margin: 0;
+    background: transparent;
+    padding: 16px 20px 54px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+  .bless pre code { color: #d9e0f0; }
+  .code-snippet {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+  }
+  .copy-command {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #d9e0f0;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .copy-command:hover { background: rgba(255, 255, 255, 0.14); }
+  .copy-command.copied {
+    color: #b8ebc8;
+    border-color: rgba(184, 235, 200, 0.32);
+  }
+  .copy-command svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .copy-command .check-glyph { display: none; }
+  .copy-command.copied .copy-glyph { display: none; }
+  .copy-command.copied .check-glyph { display: block; }
+
+  /* The MacBook vignette */
+  .mac-row {
+    display: flex;
+    gap: 36px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .macbook { flex: 1 1 340px; max-width: 460px; }
+  .screen {
+    border: 10px solid #14161c;
+    border-radius: 16px 16px 0 0;
+    background: linear-gradient(175deg, #dfe8f6 0%, #c9d8ee 55%, #b9c9e4 100%);
+    overflow: hidden;
+    aspect-ratio: 16 / 10.4;
+    position: relative;
+  }
+  .deck {
+    height: 13px;
+    background: linear-gradient(#3a3d46, #23252c);
+    border-radius: 0 0 14px 14px;
+    box-shadow: 0 10px 22px rgba(20, 25, 40, 0.25);
+  }
+  .mac-video {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .screen.has-video .mac-video { display: block; }
+  .screen.has-video .menubar,
+  .screen.has-video .desktop { display: none; }
+  .menubar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    padding: 3px 10px;
+    background: rgba(250, 251, 254, 0.75);
+    backdrop-filter: blur(4px);
+    color: #333;
+  }
+  .menubar b { font-weight: 600; }
+  .mb-dim { opacity: 0.55; }
+  .desktop {
+    position: absolute;
+    inset: 22px 0 0 0;
+    display: flex;
+    justify-content: center;
+  }
+  .desktop :global(.mini-dangle) { transform: scale(0.82); transform-origin: top center; }
+  .mac-points {
+    flex: 1 1 300px;
+    margin: 0;
+    padding: 0 0 0 1.2em;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.95rem;
+  }
+
+  .gift-card {
+    display: flex; align-items: center; gap: clamp(18px, 4vw, 36px);
+    box-sizing: border-box; max-width: 720px; margin-top: 24px; padding: 24px 32px;
+    border-radius: 16px; border: 1px solid color-mix(in srgb, #42835c 23%, var(--line));
+    background: linear-gradient(105deg, color-mix(in srgb, #78b98b 16%, var(--card)), var(--card));
+  }
+  .gift-copy h3 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.2rem); letter-spacing: -.025em; }
+  .gift-copy p { margin: 8px 0 18px; color: var(--muted); line-height: 1.5; max-width: 38ch; }
+  .parcel { position: relative; width: clamp(116px, 18vw, 176px); flex: none; aspect-ratio: 1; }
+  .parcel > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 5px #16332422); }
+  .pendant { position: absolute; left: 54%; top: 41%; width: 25%; height: 38%; transform-origin: 50% 0; transform: rotate(-9deg); }
+  .pendant::before { content: ''; position: absolute; left: 48%; top: 0; width: 3px; height: 50%; border-radius: 50%; background: repeating-linear-gradient(45deg,#7f5221 0 1px,#f5d894 1px 3px); }
+  .pendant img { position: absolute; width: 100%; height: auto; left: 0; top: 44%; filter: drop-shadow(1px 3px 2px #142c3766); }
+  .pendant i { position: absolute; z-index: 1; top: 41%; left: 44%; width: 13%; height: 12%; box-sizing: border-box; border: 1.5px solid #e8c67c; border-radius: 45%; }
+  @keyframes gift-swing { 25% {transform: rotate(9deg)} 65% {transform: rotate(-14deg)} 85% {transform: rotate(-6deg)} }
+  @media (prefers-reduced-motion: no-preference) {
+    .gift-card:hover .pendant, .gift-card:focus-within .pendant { animation: gift-swing 1.1s ease-in-out; }
+  }
+  @media (max-width: 540px) {
+    .gift-card { flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px; }
+    .parcel { width: 120px; }
+  }
+
+  /* Pricing */
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    max-width: 720px;
+  }
+  @media (max-width: 720px) { .tiers { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 26px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tier.supporter {
+    --shine-x: 50%;
+    --shine-y: 0%;
+    position: relative;
+    border-color: transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      var(--supporter-border-gradient) border-box;
+    background-size: 100% 100%, 300% 100%;
+    box-shadow: 0 8px 22px rgba(27, 36, 64, 0.08);
+    animation: supporter-shimmer 9s linear infinite;
+  }
+  .tier.supporter > * {
+    position: relative;
+    z-index: 1;
+  }
+  .tier.supporter::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--shine-x) var(--shine-y),
+      rgba(255, 246, 204, 0.98) 0%,
+      rgba(233, 190, 82, 0.74) 10%,
+      transparent 32%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .tier.supporter:hover::after { opacity: 1; }
+  @keyframes supporter-shimmer {
+    from { background-position: 0 0, 120% 0; }
+    to { background-position: 0 0, -70% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card::after { transition: none; }
+    .hero-title-sweep { animation: none; background-position: 18% 0; }
+    .hero-title-pointer { display: none; }
+    .supporter-title-sweep { animation: none; background-position: 18% 0; }
+    .tier.supporter {
+      animation: none;
+      background-position: 0 0, 50% 0;
+    }
+    .tier.supporter::after { display: none; }
+  }
+  .tier.supporter .supporter-title {
+    position: relative;
+    color: var(--gold);
+  }
+  .supporter-title-base,
+  .supporter-title-sweep {
+    display: block;
+    color: var(--gold);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .supporter-title-base {
+    background: var(--supporter-metal-gradient);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.2px var(--metal-stroke);
+  }
+  .supporter-title-sweep {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+      104deg,
+      transparent 34%,
+      rgba(255, 246, 196, 0.06) 42%,
+      var(--metal-sheen) 49%,
+      var(--metal-sheen-warm) 54%,
+      transparent 63%
+    );
+    background-size: 250% 100%;
+    background-position: 145% 0;
+    animation: title-metal-sweep 7.6s cubic-bezier(0.42, 0, 0.28, 1) -2.1s infinite;
+  }
+  .tier h3 { margin: 0; font-size: 1.15rem; }
+  .limited-price-note {
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin: -16px 0 20px;
+  }
+  .limited-price-note[hidden] { display: none; }
+  .amount-row {
+    display: flex;
+    align-items: baseline;
+    gap: 11px;
+    margin: 6px 0 14px;
+  }
+  .previous-amount {
+    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    text-decoration-thickness: 1.5px;
+  }
+  .previous-amount[hidden] { display: none; }
+  .amount {
+    font-family: var(--serif);
+    font-size: 2.4rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  .tier ul {
+    margin: 0 0 22px;
+    padding-left: 1.1em;
+    color: var(--muted);
+    font-size: 0.92rem;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .tier-action {
+    min-height: 68px;
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .asterisk { color: var(--muted); font-size: 0.72rem; margin: 10px 0 0; }
+  .purchase-note {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin: 18px 0 0;
+    text-wrap: pretty;
+  }
+  .discount-nudge {
+    display: block;
+    margin-top: 4px;
+  }
+  .send-to-mac {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    max-width: 680px;
+    margin: 26px 0 0;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .send-to-mac[hidden] { display: none; }
+  .send-to-mac h3 { margin: 0; color: var(--ink); font-size: 1.02rem; }
+  .send-to-mac p { margin: 5px 0 0; color: var(--muted); font-size: 0.86rem; text-wrap: pretty; }
+  /* .btn is styled for anchors; give the button element back the family font */
+  .send-button { flex: 0 0 auto; cursor: pointer; font-family: inherit; font-size: 0.95rem; }
+  @media (max-width: 640px) {
+    .send-to-mac { flex-direction: column; align-items: stretch; }
+    .send-button { width: 100%; }
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 24px 40px var(--content-left, 48px);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer p { margin: 0; }
+  /* `footer p` outranks a bare `.footer-links` once Astro scopes both, so the
+     second line has to be qualified or it sits flush against the first. */
+  footer p.footer-links { margin-top: 7px; }
+  .theme-switch {
+    margin-top: 14px;
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .theme-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-family: var(--sans);
+    padding: 5px 14px;
+    cursor: pointer;
+  }
+  .theme-switch button.on {
+    background: var(--card);
+    color: var(--ink);
+  }
+  @media (max-width: 999px) { footer { padding-left: 24px; } }
+</style>

@@ -1,0 +1,35 @@
+---
+import Gift from '../../layouts/Gift.astro';
+---
+<Gift title="Gift Lucky Dangle">
+  <h1>Gift Lucky Dangle</h1>
+  <p>A little luck for someone’s screen. One payment of <strong id="price">$7.77</strong> includes every charm for Mac and Windows.</p>
+  <form method="post">
+    <label for="name">Recipient’s name <small>(optional)</small></label>
+    <input id="name" name="name" maxlength="60" autocomplete="off" />
+    <label for="email">Recipient’s email <small>(optional)</small></label>
+    <input id="email" name="email" type="email" maxlength="254" aria-describedby="hint" autocomplete="off" />
+    <p id="hint">Add their email to send the gift as soon as payment goes through. You’ll always get a link to share yourself.</p>
+    <button disabled>Continue to checkout</button>
+    <noscript>Turn on JavaScript to continue to checkout.</noscript>
+  </form>
+</Gift>
+<script>
+  import { detectCurrency, PRICES } from '../../lib/currency.mjs';
+  import { giftRequest, showStatus } from '../../lib/gift-ui.mjs';
+  const currency = detectCurrency({ languages: navigator.languages, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  document.querySelector('#price').textContent = PRICES[currency].base;
+  const form = document.querySelector('form');
+  const button = form.querySelector('button');
+  addEventListener('pageshow', () => { button.disabled = false; });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    button.disabled = true;
+    try {
+      const fields = Object.fromEntries(new FormData(form));
+      const { url } = await giftRequest({ ...fields, currency, action: 'buy' });
+      location.assign(url);
+    } catch (error) { showStatus(error.message); button.disabled = false; }
+  });
+  button.disabled = false;
+</script>

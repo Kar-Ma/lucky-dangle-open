@@ -1,0 +1,286 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+
+<Base title="Manage KMBV seats | Lucky Dangle" description="KMBV Lucky Dangle seat management." noindex noReferrer>
+  <main class="page">
+    <p class="eyebrow">KMBV × Lucky Dangle</p>
+    <h1>Team seats</h1>
+
+    <section class="card" data-sign-in>
+      <h2>Open the private dashboard</h2>
+      <p>Enter the administrator email for KMBV. We’ll email a secure link that works for 15 minutes.</p>
+      <form data-admin-form>
+        <label for="email">Administrator email</label>
+        <div class="form-row">
+          <input id="email" name="email" type="email" autocomplete="email" required />
+          <button type="submit">Email me a link</button>
+        </div>
+      </form>
+      <p class="status" data-request-status aria-live="polite"></p>
+    </section>
+
+    <section data-dashboard hidden>
+      <div class="summary card">
+        <div>
+          <p class="count"><strong data-allocated>0</strong> of <span data-limit>11</span></p>
+          <p>seats allocated</p>
+        </div>
+        <a href="/enterprise/kmbv/">Preview employee page</a>
+      </div>
+
+      <div class="invite card">
+        <h2>Invite your team</h2>
+        <p>
+          Paste work emails below — one per line, or separated by commas.
+          Each person gets their own KMBV × Lucky Dangle welcome email.
+        </p>
+        <form data-invite-form>
+          <label for="addresses">Employee emails</label>
+          <textarea id="addresses" name="addresses" rows="4" placeholder="priya@kmbv.example&#10;arjun@kmbv.example" required></textarea>
+          <button type="submit" data-invite-button>Send invitations</button>
+        </form>
+        <p class="status" data-invite-status aria-live="polite"></p>
+      </div>
+
+      <div class="members card">
+        <div class="members-heading">
+          <h2>Invited</h2>
+          <button class="quiet" type="button" data-refresh>Refresh</button>
+        </div>
+        <p class="empty" data-empty hidden>Nobody has been invited yet. Paste your team above.</p>
+        <ul data-members></ul>
+        <p class="status" data-dashboard-status aria-live="polite"></p>
+      </div>
+    </section>
+
+    <p class="support">Need a hand? <a href="mailto:hello@luckydangle.com">Email Karthik.</a></p>
+  </main>
+</Base>
+
+<script>
+  const slug = 'kmbv';
+  let token = new URLSearchParams(window.location.search).get('token') || '';
+  const signIn = document.querySelector('[data-sign-in]');
+  const dashboard = document.querySelector('[data-dashboard]');
+  const dashboardStatus = document.querySelector('[data-dashboard-status]');
+  const inviteStatus = document.querySelector('[data-invite-status]');
+
+  function text(selector, value) {
+    const element = document.querySelector(selector);
+    if (element) element.textContent = String(value);
+  }
+
+  function showSignIn(message = '') {
+    if (signIn instanceof HTMLElement) signIn.hidden = false;
+    if (dashboard instanceof HTMLElement) dashboard.hidden = true;
+    text('[data-request-status]', message);
+  }
+
+  async function loadDashboard() {
+    if (!token) return showSignIn();
+    if (signIn instanceof HTMLElement) signIn.hidden = true;
+    try {
+      const response = await fetch(`/api/enterprise-admin?slug=${encodeURIComponent(slug)}&token=${encodeURIComponent(token)}`, {
+        headers: { Accept: 'application/json' },
+        referrerPolicy: 'no-referrer',
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'This link has expired.');
+      history.replaceState({}, '', window.location.pathname);
+      if (dashboard instanceof HTMLElement) dashboard.hidden = false;
+      text('[data-allocated]', data.allocated);
+      text('[data-limit]', data.seatLimit);
+      const list = document.querySelector('[data-members]');
+      const empty = document.querySelector('[data-empty]');
+      if (list) list.replaceChildren();
+      if (empty instanceof HTMLElement) empty.hidden = data.invitations.length !== 0;
+      for (const invite of data.invitations) {
+        const item = document.createElement('li');
+        const email = document.createElement('strong');
+        const date = document.createElement('span');
+        const actions = document.createElement('div');
+        const resend = document.createElement('button');
+        const release = document.createElement('button');
+        email.className = 'member-email';
+        email.textContent = invite.email;
+        date.className = 'member-when';
+        const invited = invite.invitedAt ? `Invited ${new Date(invite.invitedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Invited';
+        date.textContent = invite.needsResend ? `${invited} · needs resending` : invited;
+        if (invite.needsResend) date.classList.add('needs-resend');
+        resend.type = 'button';
+        resend.className = 'quiet';
+        resend.textContent = 'Resend invite';
+        resend.addEventListener('click', () => resendInvite(invite.email, resend));
+        release.type = 'button';
+        release.className = 'quiet danger';
+        release.textContent = 'Release seat';
+        release.addEventListener('click', () => releaseSeat(invite.email, release));
+        actions.className = 'member-actions';
+        actions.append(resend, release);
+        item.append(email, date, actions);
+        list?.append(item);
+      }
+      if (dashboardStatus) dashboardStatus.textContent = '';
+    } catch (error) {
+      token = '';
+      showSignIn(error instanceof Error ? error.message : 'This link has expired.');
+    }
+  }
+
+  function summarizeInvite(data) {
+    const parts = [];
+    const sent = (data.invited || []).filter((i) => i.sent).length;
+    const failed = (data.invited || []).length - sent;
+    if (sent) parts.push(`${sent} invitation${sent === 1 ? '' : 's'} sent`);
+    if (failed) parts.push(`${failed} allocated but the email failed — use Resend`);
+    if (data.existing?.length) parts.push(`${data.existing.length} already invited`);
+    if (data.invalid?.length) parts.push(`${data.invalid.length} not a valid email (${data.invalid.join(', ')})`);
+    if (data.noSeats?.length) parts.push(`${data.noSeats.length} left out — no seats free`);
+    return parts.length ? parts.join(' · ') : 'Nothing new to invite.';
+  }
+
+  document.querySelector('[data-invite-form]')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!(form instanceof HTMLFormElement)) return;
+    const button = form.querySelector('button');
+    if (button) button.disabled = true;
+    if (inviteStatus) inviteStatus.textContent = 'Sending invitations…';
+    try {
+      const response = await fetch('/api/enterprise-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, token, invite: new FormData(form).get('addresses') }),
+        referrerPolicy: 'no-referrer',
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Could not send invitations.');
+      if (inviteStatus) inviteStatus.textContent = summarizeInvite(data);
+      form.reset();
+      await loadDashboard();
+    } catch (error) {
+      if (inviteStatus) inviteStatus.textContent = error instanceof Error ? error.message : 'Could not send invitations.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
+  async function releaseSeat(email, button) {
+    button.disabled = true;
+    if (dashboardStatus) dashboardStatus.textContent = `Releasing ${email}…`;
+    try {
+      const response = await fetch('/api/enterprise-admin', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, token, email }),
+        referrerPolicy: 'no-referrer',
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Could not release that seat.');
+      await loadDashboard();
+    } catch (error) {
+      button.disabled = false;
+      if (dashboardStatus) dashboardStatus.textContent = error instanceof Error ? error.message : 'Could not release that seat.';
+    }
+  }
+
+  async function resendInvite(email, button) {
+    button.disabled = true;
+    if (dashboardStatus) dashboardStatus.textContent = `Sending a fresh invitation to ${email}…`;
+    try {
+      const response = await fetch('/api/enterprise-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, token, resend: email }),
+        referrerPolicy: 'no-referrer',
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || 'Could not resend the invitation.');
+      if (dashboardStatus) {
+        dashboardStatus.textContent = data.sent
+          ? `A fresh invitation is on its way to ${email}.`
+          : `The email could not be sent just now — try Resend again in a minute.`;
+      }
+      await loadDashboard();
+    } catch (error) {
+      if (dashboardStatus) dashboardStatus.textContent = error instanceof Error ? error.message : 'Could not resend the invitation.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.querySelector('[data-admin-form]')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!(form instanceof HTMLFormElement)) return;
+    const button = form.querySelector('button');
+    if (button) button.disabled = true;
+    text('[data-request-status]', 'Sending…');
+    try {
+      const response = await fetch('/api/enterprise-admin-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: new FormData(form).get('email') }),
+      });
+      const data = await response.json();
+      text('[data-request-status]', data.message || 'If this email manages the team, the link is on its way.');
+      form.reset();
+    } catch {
+      text('[data-request-status]', 'Something went wrong. Please try again.');
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
+  document.querySelector('[data-refresh]')?.addEventListener('click', loadDashboard);
+  loadDashboard();
+</script>
+
+<style is:global>
+  /* Danger red per theme: the light value fails contrast on the dark card,
+     so dark mode gets a lighter coral. Mirrors Base.astro's two dark blocks. */
+  .page { --danger: #b3382f; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .page { --danger: #ef8779; }
+  }
+  :root[data-theme='dark'] .page { --danger: #ef8779; }
+
+  .page { width: min(100% - 40px, 760px); margin: 0 auto; padding: 76px 0 64px; }
+  .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 0 0 34px; font-size: clamp(3.1rem, 9vw, 5.2rem); font-weight: 500; letter-spacing: -.045em; }
+  .card { padding: 28px; border: 1px solid var(--line); border-radius: 19px; background: var(--card); }
+  .card h2 { margin: 0; font-size: 1.45rem; }
+  .card > p { color: var(--muted); }
+  label { display: block; margin: 23px 0 7px; color: var(--ink); font-size: .86rem; font-weight: 700; }
+  .form-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  input, textarea, button { min-height: 48px; border-radius: 11px; font: inherit; }
+  input, textarea { min-width: 0; padding: 10px 13px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  textarea { display: block; width: 100%; resize: vertical; }
+  .invite form button { margin-top: 12px; }
+  button { padding: 10px 18px; border: 0; background: var(--accent-bg); color: var(--accent-ink); cursor: pointer; font-weight: 700; }
+  button:disabled { cursor: wait; opacity: .6; }
+  .status { min-height: 1.5em; margin: 14px 0 0; color: var(--muted); font-size: .88rem; }
+  [data-dashboard][hidden], [data-sign-in][hidden], .empty[hidden] { display: none; }
+  .summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .summary p { margin: 0; }
+  .summary .count { color: var(--ink); font-family: var(--serif); font-size: 1.45rem; }
+  .invite, .members { margin-top: 14px; }
+  .members-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .quiet { min-height: 38px; padding: 7px 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: .82rem; }
+  .danger { color: var(--danger); }
+  ul { margin: 21px 0 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) auto; align-items: center; gap: 8px 22px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .member-email { min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
+  .member-when { color: var(--muted); font-size: .82rem; }
+  .member-when.needs-resend { color: var(--danger); }
+  .member-actions { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 7px; }
+  .support { margin: 28px 0 0; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 600px) {
+    .page { padding-top: 52px; }
+    .form-row { grid-template-columns: 1fr; }
+    .summary { align-items: flex-start; flex-direction: column; }
+    li { grid-template-columns: 1fr; gap: 6px; }
+    .member-actions { justify-content: flex-start; flex-wrap: wrap; }
+  }
+</style>

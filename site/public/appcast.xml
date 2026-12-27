@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+    <channel>
+        <title>Lucky Dangle</title>
+        <link>https://luckydangle.app/appcast.xml</link>
+        <description>Updates to Lucky Dangle. New charms arrive here.</description>
+        <language>en</language>
+        <!-- release.sh:insert-marker (newest item goes right below) -->
+        <item>
+            <title>Lucky Dangle 1.8</title>
+            <pubDate>Fri, 27 Nov 2026 19:35:37 +0100</pubDate>
+            <description><![CDATA[
+                <p>Two winter charms have arrived. Shake the Snow Globe to stir up snow around a cabin, a bottlebrush pine, or a canal town. Choose ‘Summon a blizzard’ for a bigger storm. Hang the ribbon-tied Mistletoe and choose ‘Blow a kiss.’ Both charms are waiting at the top of the gallery.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.8.dmg"
+                sparkle:version="1.8"
+                sparkle:edSignature="+EwzCljuzjumkWOg9i0B2Gs8DJEJ4R98Wz72EYWjFzZRupE5ptfGaY7K0WomppN56DYBPmNIQfo1qM5saFGjDw==" length="52264194"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.7</title>
+            <pubDate>Wed, 23 Sep 2026 17:23:07 +0200</pubDate>
+            <description><![CDATA[
+                <p><strong>Two charms of your own.</strong> Hang a
+                <strong>photo print</strong>: a small instant print on a clip,
+                with a handwritten note underneath, of anyone or anything you'd
+                keep on your wall. Up to seven; the ritual hangs the next one.
+                Or wear a <strong>photo locket</strong>, in heart, oval or
+                rectangle, that opens on its ritual to show the one you carry
+                close. Photos never leave your Mac.</p>
+                <p><strong>Hang from any display.</strong> Two screens? The menu
+                now has "Hang from" so the charm lives on the one you choose,
+                and comes home if that display is unplugged.</p>
+                <p>Lucky Dangle is also on the Mac App Store from today.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.7.dmg"
+                sparkle:version="1.7"
+                sparkle:edSignature="fbjZXKIaQLoknmjjk93uHlKiL2RFKBQZivB2Ey6RU0QWzDG8cqGCH2YJEK6j2m+hJlOtYpZGbXuph8UFQg7YBQ==" length="50000966"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.6</title>
+            <pubDate>Tue, 01 Sep 2026 19:52:45 +0200</pubDate>
+            <description><![CDATA[
+                <p>Lucky Dangle can now carry your name. Your welcome email and
+                download page have a small <strong>Make it yours</strong>
+                button — press it, and About will say these charms, and all
+                the luck they bring, belong to you. The charm gives a little
+                blessing the moment it learns its person.</p>
+                <p>Also in this update: the app icon sits properly flush on
+                macOS Tahoe.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.6.dmg"
+                sparkle:version="1.6"
+                sparkle:edSignature="9Q4gWnJs1ns3TeZeGeFC3hPSOA3gST5NryzyOIk13lIQi1tbD6PasNj0nXymCa9MxHvyhAtI/L+npzVYEhMKCQ==" length="38330107"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.5</title>
+            <pubDate>Wed, 26 Aug 2026 10:28:57 +0200</pubDate>
+            <description><![CDATA[
+                <p><strong>Lucky Dangle is now on Windows.</strong> Same
+                charms, same rope, same rituals, hanging from the top of a
+                Windows screen. Your purchase already covers it: the download
+                page from your purchase now offers both installers. Know
+                someone on Windows? Send them to luckydangle.app — that link
+                is for sharing, your download page is yours.</p>
+                <p>The nimbu-mirchi ritual now plays in the proper order:
+                the dried garland rides up and out first, and only then does
+                the fresh one drop in.</p>
+                <p>A new app icon: the Nazar stone itself, one piece of
+                cobalt glass, everywhere the app shows its face.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.5.dmg"
+                sparkle:version="1.5"
+                sparkle:edSignature="7rXwll9DtKT6ZuyQf/5yyBh/MofOrbGJhp56pG4sLBafcPmaaV84kVQ+U1APoyW+fp4j5Cw95x5CbgaF3O43Dg==" length="34745101"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.4</title>
+            <pubDate>Thu, 20 Aug 2026 15:53:21 +0200</pubDate>
+            <description><![CDATA[
+                <p><strong>Himmeli</strong> joins the collection — a Finnish
+                rye-straw mobile, hung for abundance, prosperity, and a fruitful
+                flow of work. Set its open geometry turning on an imagined
+                current of air.</p>
+                <p>The cord learned to hold on. It now has the grain of a real
+                thread, and it visibly ties onto every charm: looped through the
+                horseshoe's ring, the scarab's bail, and the Ghanta's crown, and
+                bound onto the Páncháng jié's silk with tiny red wraps. The
+                Ghanta's copper also catches a little more light.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.4.dmg"
+                sparkle:version="1.4"
+                sparkle:edSignature="S+9kDrJh+CGZyTdioLE4/6x5Xz3XLx4fXGKTm1D7VeDqVgOUelsAJ4Aaml5F/46Fyl3ff4Osw1ylRUhRuDRsDA==" length="32375809"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.3</title>
+            <pubDate>Tue, 18 Aug 2026 08:17:15 +0100</pubDate>
+            <description><![CDATA[
+                <p>Two charms join the collection. <strong>Ghanta</strong> is an Indian
+                bell in aged copper, rung to clear the air and mark a beginning. Give it a
+                ring when you make a wish, or before something that matters, and it answers
+                with a real bell. The <strong>Páncháng jié</strong> is one unbroken red cord,
+                tied for good fortune without end. Cinch it, and let it settle.</p>
+                <p>Work has started on other platforms, and which one comes next depends on
+                who asks for it. Register your interest at
+                <a href="https://luckydangle.app/elsewhere">luckydangle.app/elsewhere</a> and
+                we will tell you when yours is ready.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.3.dmg"
+                sparkle:version="1.3"
+                sparkle:edSignature="9NkZbZGuAWbKhrHVg1AmmBK+Dv2yiycBzPM/0q1R71oVtaZF9HwBSkFsBrM8ahmbF7h98x7Mfy4TB6tJfgKUBA==" length="31590757"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.2</title>
+            <pubDate>Sat, 15 Aug 2026 14:29:19 +0200</pubDate>
+            <description><![CDATA[
+                <p>The charm learned to sip. A smarter redraw repaints
+                only as often as the swing actually needs — at rest,
+                barely at all — so a hanging charm now costs a whisper
+                of battery. The physics didn't change a hair: same swing,
+                same idle sway, same feel. Also: fresh installs now hang
+                the charm on the right, out of your working view (re-hang
+                it anywhere, as ever), and send to back / bring to front
+                comes with its own shortcut out of the box, ⌃A.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.2.dmg"
+                sparkle:version="1.2"
+                sparkle:edSignature="kWc/1IxNkGGbgtnmrhIvhRZT1YDksWkKUWb9613Jt5dpViHDBDkQF204NZLuVpEzOAeXxApm2ctOK/32AYSvDA==" length="29529490"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.1</title>
+            <pubDate>Fri, 14 Aug 2026 12:17:25 +0200</pubDate>
+            <description><![CDATA[
+                <p>Lucky Dangle now hangs on Intel Macs too. The app is
+                universal from this release on — Apple silicon or Intel,
+                one download, same charm, same swing. Thanks to the kind
+                owner of a 2019 MacBook Pro who tested it on the real
+                thing. Nothing else moved; your charm won't notice.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.1.dmg"
+                sparkle:version="1.1"
+                sparkle:edSignature="zOFXXxS3m9RnhwUoSQzCZNCd1Yx4NTF1PsGujk4LA7L9+YnFxubK8vOX/G5OUi5ZCvEYVHS9qDgdPxEkHd2eCg==" length="29529017"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 1.0</title>
+            <pubDate>Wed, 12 Aug 2026 10:54:35 +0200</pubDate>
+            <description><![CDATA[
+                <p>Opening day. The museum doors are open — welcome to 1.0.
+                The blessing is now the whole gesture: one line,
+                <code>open "luckydangle://bless"</code>, brings the charm in
+                front, drops it in if it was away, and performs its ritual
+                right on cue. Add it to a deploy script, a git hook, a
+                pre-demo shortcut. May your moments be lucky.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-1.0.dmg"
+                sparkle:version="1.0"
+                sparkle:edSignature="bn8Qbzu/hN4ygdkYurBsXK0dVNa/4rwoi5q9J/FDaBmG9CuQP9fYhgucLbXv/LZsHxgNvaMSJOWl9aW4IHqHCw==" length="28969810"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 0.9.3</title>
+            <pubDate>Tue, 11 Aug 2026 21:07:01 +0200</pubDate>
+            <description><![CDATA[
+                <p>The night-before-opening update. Every charm's ritual now
+                has its own button in the Gallery. Send the charm behind your
+                windows on crowded days — it keeps watch from the desktop
+                until you bring it back, with a menu slot and a recordable
+                shortcut of its own. New in Settings: Tailoring — let the
+                cord drop deeper or hang the charm bigger; the swing stays
+                exactly the same. Dangling is now ⌃D and the ritual ⌃S,
+                recordable as always. The daruma's eye-painting is the whole
+                ritual now, the curator sat for a better portrait, and the
+                install window got dressed for opening day.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-0.9.3.dmg"
+                sparkle:version="0.9.3"
+                sparkle:edSignature="kx3fM3CdSm1tSfRrWArowN1VXUH9LvOwDLs+GOyHjlzrG0yoEu7Vxqduk6YpMETsva0gKrUy+giUxsZJDzMmBw==" length="28969234"
+                type="application/octet-stream"/>
+        </item>
+        <item>
+            <title>Lucky Dangle 0.9.2</title>
+            <pubDate>Sat, 08 Aug 2026 19:25:41 +0200</pubDate>
+            <description><![CDATA[
+                <p>Opening Settings no longer sends the charm to the shadow
+                realm. (The shortcut recorder was looking for its words in
+                the wrong drawer.) Everything else hangs exactly as before.</p>
+            ]]></description>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://luckydangle.app/releases/LuckyDangle-0.9.2.dmg"
+                sparkle:version="0.9.2"
+                sparkle:edSignature="mY3a+zusuGDJ+pFIH5hLmWChV8hYelmsqrSuExFtFpnUN4EMHRZP4sVSmraAfdlKFUylSzxobepo9SxnQc1+Aw==" length="27102426"
+                type="application/octet-stream"/>
+        </item>
+        <!-- 0.9.1 withdrawn Aug 8, an hour after 0.9: same Bundle.module
+             trap, second location (vendored KeyboardShortcuts) — crashed
+             on opening Settings. DMG deleted; installed 0.9.1 copies
+             update to 0.9.2 through this feed (old items aren't needed
+             for that — Sparkle only reads the newest enclosure). -->
+        <!-- 0.9 withdrawn Aug 8: it crashed at launch on every Mac but the
+             build machine (the Bundle.module trap — see PROJECT.md). Its
+             DMG is deleted rather than left downloadable; nobody outside
+             this Mac ever had a running copy to update FROM. -->
+    </channel>
+</rss>

@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+import collection from '../data/wallpapers.json';
+const packSize = (collection.pack.bytes / 1_000_000).toFixed(1);
+---
+
+<Base title="Free phone wallpapers | Lucky Dangle" description="A little luck for your lock screen. Twelve Lucky Dangle charms in daylight and night, free to download individually or as a collection.">
+  <main class="wallpaper-page">
+    <nav class="page-nav" aria-label="Page navigation">
+      <a class="brand" href="/">Lucky Dangle</a>
+      <a href="#setup">How to set it up</a>
+    </nav>
+
+    <header class="intro">
+      <h1>A little luck for<br />your lock screen.</h1>
+      <div class="intro-copy">
+        <p>Your favorite charms, in daylight and after dark.<br class="wide-break" /> Pick one, or take the whole collection. Free for everyone.</p>
+        <a class="pack-download" href={collection.pack.href} download="Lucky-Dangle-Wallpapers.zip">Download the pack <span aria-hidden="true">↓</span></a>
+        <span class="pack-details">24 wallpapers · JPEG · {packSize} MB</span>
+      </div>
+    </header>
+
+    <section aria-label="Wallpaper collection" class="collection">
+      <div class="collection-bar">
+        <h2>Choose your charm.</h2>
+        <div class="appearance-switch" role="group" aria-label="Wallpaper appearance" hidden>
+          <button type="button" data-appearance="daylight" aria-pressed="true">Daylight</button>
+          <button type="button" data-appearance="night" aria-pressed="false">Night</button>
+        </div>
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" data-status></p>
+      <div class="wallpaper-grid">
+        {collection.charms.map((charm, index) => (
+          <article class="wallpaper" data-wallpaper data-slug={charm.slug} data-name={charm.name}>
+            <a class="image-link" data-preview href={charm.daylight.download} target="_blank" rel="noopener" aria-label={`Preview ${charm.name}, Daylight, full size (opens in a new tab)`}>
+              <img data-image src={charm.daylight.preview} srcset={`${charm.daylight.preview} 360w, ${charm.daylight.previewLarge} 720w`} sizes="(max-width: 599px) calc((100vw - 54px) / 2), (max-width: 999px) calc((100vw - 112px) / 3), 280px" width="720" height="1560" alt={`${charm.name} charm on a daylight wall`} loading={index < 4 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} decoding="async" />
+              <span class="preview-label">View full size <span aria-hidden="true">↗</span></span>
+            </a>
+            <div class="wallpaper-caption">
+              <h3>{charm.name}</h3>
+              <a data-download class="single-download" href={charm.daylight.download} download={`Lucky-Dangle-${charm.slug}-daylight.jpg`} aria-label={`Download ${charm.name}, Daylight wallpaper`}>Download <span aria-hidden="true">↓</span></a>
+            </div>
+            <a class="night-fallback" href={charm.night.download} download={`Lucky-Dangle-${charm.slug}-night.jpg`}>Download Night version</a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="setup" class="setup" aria-labelledby="setup-title">
+      <div class="setup-intro">
+        <h2 id="setup-title">Make yourself<br />a little luckier.</h2>
+        <p>These are still wallpapers, with a little room around each charm. Start zoomed out, then make it yours.</p>
+      </div>
+      <div class="setup-instructions">
+        <details open>
+          <summary>On iPhone</summary>
+          <div class="instruction-body">
+            <ol>
+              <li>Choose a wallpaper and tap Download. If the image opens in a new tab, touch and hold it, then choose Save to Photos. You can also use the Share menu.</li>
+              <li>Open Settings, then Wallpaper → Add New Wallpaper → Photos.</li>
+              <li>Pick your wallpaper, adjust its position and zoom, then tap Add.</li>
+            </ol>
+            <p>If the JPEG went to Files, open it there and use Share → Save Image first.</p>
+          </div>
+        </details>
+        <details>
+          <summary>On Android</summary>
+          <div class="instruction-body">
+            <p>Download the JPEG and open it in your phone’s Gallery or Photos app. Choose Set as wallpaper, then select your lock screen. The wording varies by phone.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Downloading the whole pack</summary>
+          <div class="instruction-body">
+            <p>Unzip the download to find separate Daylight and Night folders. There are twelve charms in each, plus preview sheets to help you choose.</p>
+            <p>Every wallpaper is a 1440 × 3120 JPEG. Daylight and Night are separate images you choose between.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>A little company for your phone. <a href="/">A lucky charm for your computer, too.</a></p>
+      <a href={collection.pack.href} download="Lucky-Dangle-Wallpapers.zip">Download all 24 <span aria-hidden="true">↓</span></a>
+    </footer>
+  </main>
+</Base>
+
+<script>
+  import collection from '../data/wallpapers.json';
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-appearance]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-wallpaper]')];
+  const switcher = document.querySelector<HTMLElement>('.appearance-switch');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  const validMode = (value: string | null) => value === 'night' || value === 'daylight';
+
+  function applyAppearance(mode: 'daylight' | 'night', persist = false) {
+    const label = mode === 'night' ? 'Night' : 'Daylight';
+    for (const card of cards) {
+      const charm = collection.charms.find(item => item.slug === card.dataset.slug);
+      if (!charm) continue;
+      const variant = charm[mode];
+      const image = card.querySelector<HTMLImageElement>('[data-image]');
+      const preview = card.querySelector<HTMLAnchorElement>('[data-preview]');
+      const download = card.querySelector<HTMLAnchorElement>('[data-download]');
+      if (image) {
+        image.srcset = `${variant.preview} 360w, ${variant.previewLarge} 720w`;
+        image.src = variant.preview;
+        image.alt = `${charm.name} charm on a ${mode} wall`;
+      }
+      if (preview) {
+        preview.href = variant.download;
+        preview.setAttribute('aria-label', `Preview ${charm.name}, ${label}, full size (opens in a new tab)`);
+      }
+      if (download) {
+        download.href = variant.download;
+        download.download = `Lucky-Dangle-${charm.slug}-${mode}.jpg`;
+        download.setAttribute('aria-label', `Download ${charm.name}, ${label} wallpaper`);
+      }
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.appearance === mode));
+    if (status) status.textContent = `Showing all 12 charms in ${label}.`;
+    if (persist) {
+      try { localStorage.setItem('ld-wallpaper-appearance', mode); } catch {}
+      const url = new URL(window.location.href);
+      url.searchParams.set('appearance', mode);
+      history.replaceState({}, '', url);
+    }
+  }
+
+  let initial: 'daylight' | 'night' = 'daylight';
+  const query = new URLSearchParams(window.location.search).get('appearance');
+  let saved: string | null = null;
+  try { saved = localStorage.getItem('ld-wallpaper-appearance'); } catch {}
+  if (validMode(query)) initial = query as typeof initial;
+  else if (validMode(saved)) initial = saved as typeof initial;
+  applyAppearance(initial);
+  if (switcher) switcher.hidden = false;
+  for (const link of document.querySelectorAll<HTMLElement>('.night-fallback')) link.hidden = true;
+  for (const button of buttons) button.addEventListener('click', () => {
+    const mode = button.dataset.appearance;
+    if (mode === 'daylight' || mode === 'night') applyAppearance(mode, true);
+  });
+</script>
+
+<style>
+  .wallpaper-page { max-width: 1328px; margin: 0 auto; padding: 30px 48px 36px; }
+  .page-nav { display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: .875rem; }
+  .brand { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+  .page-nav > a:last-child { color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+  .intro { display: grid; grid-template-columns: 1.15fr 1fr; align-items: start; gap: 48px; padding: 32px 0 28px; }
+  h1 { margin: 0; font-size: clamp(3rem, 5vw, 4.2rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.02; }
+  .intro-copy p { max-width: 44ch; margin: 0 0 22px; font-size: 1.05rem; color: var(--muted); }
+  .pack-download { display: inline-flex; align-items: center; gap: 36px; min-height: 48px; padding: 10px 20px; background: var(--accent-bg); color: var(--accent-ink); border-radius: 7px; font-size: .95rem; font-weight: 600; }
+  .pack-download:hover, .single-download:hover { background: color-mix(in srgb, var(--accent-bg), var(--ink) 15%); }
+  .pack-details { display: block; margin-top: 10px; font-size: .78rem; color: var(--muted); }
+  .collection-bar { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding: 24px 0; }
+  .collection-bar h2 { margin: 0; font-size: 1.65rem; font-weight: 500; }
+  .appearance-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; }
+  .appearance-switch[hidden] { display: none; }
+  .appearance-switch button { min-height: 40px; padding: 7px 19px; border: 0; border-radius: 5px; background: transparent; font: inherit; font-size: .875rem; color: var(--muted); cursor: pointer; }
+  .appearance-switch button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  .appearance-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wallpaper-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
+  .wallpaper { min-width: 0; }
+  .image-link { position: relative; display: block; overflow: hidden; aspect-ratio: 6 / 13; border-radius: 8px; background: var(--line); }
+  .image-link img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .preview-label { position: absolute; bottom: 10px; left: 10px; padding: 4px 9px; background: var(--card); color: var(--ink); font-size: .75rem; border-radius: 4px; opacity: 0; }
+  .image-link:hover .preview-label, .image-link:focus-visible .preview-label { opacity: 1; }
+  .wallpaper-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding-top: 13px; }
+  .wallpaper-caption h3 { margin: 0; font-family: var(--sans); font-size: .9rem; font-weight: 500; line-height: 1.4; }
+  .single-download { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 10px; border-radius: 5px; background: var(--accent-bg); color: var(--accent-ink); font-size: .75rem; font-weight: 600; }
+  .night-fallback { display: inline-block; margin-top: 10px; font-size: .8rem; text-decoration: underline; }
+  .night-fallback[hidden] { display: none; }
+  .setup { display: grid; grid-template-columns: 1fr 1.3fr; gap: 100px; border-top: 1px solid var(--line); margin-top: 88px; padding-top: 48px; scroll-margin-top: 24px; }
+  .setup h2 { margin: 0; font-size: clamp(2rem, 3vw, 2.75rem); font-weight: 500; letter-spacing: -.025em; }
+  .setup-intro p { margin: 20px 0 0; max-width: 31ch; color: var(--muted); font-size: .95rem; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { padding: 17px 0; min-height: 54px; font-size: 1rem; font-weight: 500; cursor: pointer; }
+  details:first-child summary { padding-top: 0; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .instruction-body { padding: 0 0 18px; color: var(--muted); font-size: .9rem; }
+  .instruction-body ol { margin: 0; padding-left: 20px; }
+  .instruction-body li + li { margin-top: 10px; }
+  .instruction-body p { margin: 14px 0 0; }
+  .page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding-top: 52px; color: var(--muted); font-size: .82rem; }
+  .page-footer p { margin: 0; }
+  .page-footer a { text-decoration: underline; text-underline-offset: 4px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  ::selection { background: var(--accent); color: var(--bg); }
+  @media (max-width: 999px) {
+    .wallpaper-page { padding: 26px 32px 32px; }
+    .intro { gap: 32px; padding-top: 56px; }
+    .wide-break { display: none; }
+    .wallpaper-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .setup { gap: 48px; }
+  }
+  @media (max-width: 599px) {
+    .wallpaper-page { padding: 20px 20px 30px; }
+    .brand { font-size: 1.25rem; }
+    .page-nav { font-size: .8rem; gap: 12px; }
+    .intro { grid-template-columns: 1fr; gap: 22px; padding: 44px 0 36px; }
+    h1 { font-size: clamp(2.65rem, 10.5vw, 3.6rem); }
+    .intro-copy p { font-size: .95rem; margin-bottom: 18px; }
+    .pack-download { min-height: 46px; }
+    .collection-bar { align-items: flex-start; flex-direction: column; gap: 16px; padding: 22px 0; }
+    .collection-bar h2 { font-size: 1.45rem; }
+    .appearance-switch button { min-height: 40px; padding-inline: 22px; }
+    .wallpaper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+    .wallpaper-caption { align-items: flex-start; flex-direction: column; gap: 8px; padding-top: 10px; }
+    .wallpaper-caption h3 { font-size: .85rem; }
+    .setup { grid-template-columns: 1fr; gap: 30px; margin-top: 48px; padding-top: 32px; }
+    .setup-intro p { max-width: 42ch; }
+    .page-footer { padding-top: 32px; }
+  }
+  @media (pointer: coarse) {
+    .single-download { min-height: 44px; }
+  }
+</style>

@@ -1,0 +1,230 @@
+# Builds the Windows app. This Mac cannot produce a Windows binary — Tauri
+# needs the MSVC toolchain, WebView2 and NSIS — so the build happens here and
+# the installer comes back on the rolling `windows-ci` pre-release (its
+# assets are the latest build; release-windows.sh downloads them). Not an
+# Actions artifact: those count against the account's 0.5 GB/month Actions
+# storage, which a busy month of ~21 MB installers exhausted (Sept 21), and
+# the 1.2.0 build then failed at the upload with "storage quota has been
+# hit". Release assets are not metered.
+#
+# Run it from the Actions tab ("Run workflow"), or let it fire on any push
+# that touches windows/ or the shared lib the Windows app imports.
+
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'windows/**'
+      - 'site/src/lib/**'
+      - '.github/workflows/windows-build.yml'
+
+jobs:
+  # The shared physics has a test; if the feel drifts, stop before building.
+  physics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the rope
+        working-directory: site
+        run: node --test tests/*.test.mjs
+
+  build:
+    needs: physics
+    runs-on: windows-latest
+    permissions:
+      contents: write   # to (re)create the windows-ci release
+    env:
+      # Authenticode signing via Azure Artifact Signing is on only when the CI
+      # app registration's secret exists. Without it the build still succeeds
+      # (so forks and experiments work) — it just produces an unsigned
+      # installer that SmartScreen will warn about, which must never ship.
+      SIGN: ${{ secrets.AZURE_CLIENT_SECRET != '' && 'yes' || 'no' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: windows/src-tauri -> target
+
+      # `windows/public/charms` is a symlink to site/public/charms. Git on
+      # Windows checks symlinks out as text files unless told otherwise, which
+      # would leave every charm missing its art. Copy the real folder in.
+      - name: Materialise the shared charm art
+        shell: bash
+        run: |
+          rm -rf windows/public/charms
+          cp -r site/public/charms windows/public/charms
+          ls windows/public/charms | head -3
+          test "$(ls windows/public/charms | wc -l)" -gt 20
+          # The handwriting face and its license are shared the same way.
+          rm -rf windows/public/fonts
+          cp -r site/public/fonts windows/public/fonts
+          test -f windows/public/fonts/Caveat.ttf
+          test -f windows/public/fonts/Caveat-OFL.txt
+          # Same for the ritual sounds, when there are any to copy.
+          if [ -d site/public/sounds ]; then
+            rm -rf windows/public/sounds
+            cp -r site/public/sounds windows/public/sounds
+          fi
+
+      - name: Install frontend dependencies
+        working-directory: windows
+        run: npm ci
+
+      # The signer: a small CLI that drives signtool with Microsoft's Artifact
+      # Signing dlib. Tauri invokes it through windows/scripts/sign.ps1 for the
+      # app exe and then the NSIS installer, inside the bundle step, so the
+      # updater's minisign signature is computed over the already-signed file.
+      - name: Install the Artifact Signing CLI
+        if: env.SIGN == 'yes'
+        run: cargo install artifact-signing-cli
+
+      - name: Put signtool on PATH
+        if: env.SIGN == 'yes'
+        shell: pwsh
+        run: |
+          $st = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $st) { throw "signtool.exe not found in the Windows SDK" }
+          Write-Host "Using $($st.FullName)"
+          Add-Content $env:GITHUB_PATH $st.DirectoryName
+
+      # A config overlay rather than a committed signCommand: local builds on
+      # the Mac never try to sign, and the script path is the runner's.
+      - name: Point Tauri at the signing script
+        if: env.SIGN == 'yes'
+        shell: bash
+        run: |
+          script="$(cygpath -w "$GITHUB_WORKSPACE/windows/scripts/sign.ps1")"
+          node -e '
+            const [script] = process.argv.slice(1);
+            const overlay = { bundle: { windows: {
+              signCommand: `powershell -NoProfile -ExecutionPolicy Bypass -File ${script} %1`,
+            } } };
+            require("fs").writeFileSync("windows/src-tauri/tauri.signing.conf.json",
+              JSON.stringify(overlay, null, 2));
+          ' "$script"
+          cat windows/src-tauri/tauri.signing.conf.json
+
+      - name: Build the app
+        working-directory: windows
+        shell: bash
+        env:
+          # Signs the updater artifacts. Without the secret the build still
+          # succeeds — it just produces an installer nobody can auto-update to.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          # The CI app registration: may sign with the luckydangle certificate
+          # profile and do nothing else in Azure.
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        run: |
+          if [ "$SIGN" = "yes" ]; then
+            npx tauri build --config src-tauri/tauri.signing.conf.json
+          else
+            echo "::warning::Building UNSIGNED — AZURE_CLIENT_SECRET is not set"
+            npx tauri build
+          fi
+
+      # Two ways to run it: the installer, and a bare exe for anyone who would
+      # rather not install anything on a borrowed laptop.
+      - name: Collect the build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          version=$(node -p "require('./windows/src-tauri/tauri.conf.json').version")
+          # Renamed on the way out. Tauri names the bundle "Lucky Dangle_x.y.z_
+          # x64-setup.exe", and those spaces have to survive being a URL in the
+          # update manifest — easier to not have them than to encode them, and
+          # a space-free name is kinder to whoever downloads it by hand too.
+          src=$(ls windows/src-tauri/target/release/bundle/nsis/*-setup.exe | head -1)
+          cp "$src" "out/LuckyDangle-$version-setup.exe"
+          cp windows/src-tauri/target/release/luckydangle.exe out/LuckyDangle-portable.exe
+          # The signature the updater checks before it will install anything.
+          if [ -f "$src.sig" ]; then
+            cp "$src.sig" "out/LuckyDangle-$version-setup.exe.sig"
+          else
+            echo "no signature — TAURI_SIGNING_PRIVATE_KEY secret is not set"
+          fi
+          ls -la out
+
+      # Tauri signs the exe it bundles, not the one left in target/release —
+      # so the portable copy gets its own signature here.
+      - name: Sign the portable exe
+        if: env.SIGN == 'yes'
+        shell: pwsh
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        run: ./windows/scripts/sign.ps1 -File (Resolve-Path out\LuckyDangle-portable.exe)
+
+      # Nothing leaves the runner unsigned. `/pa` checks against the default
+      # Authenticode policy — the same check Windows makes at install time.
+      - name: Verify the Authenticode signatures
+        if: env.SIGN == 'yes'
+        shell: pwsh
+        run: |
+          Get-ChildItem out\*.exe | ForEach-Object {
+            Write-Host "== $($_.Name)"
+            signtool verify /pa /v $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "$($_.Name) is not validly signed" }
+          }
+
+      # The manifest the installed app polls. Assembled here so a release is
+      # "download these files, drop them on the site" and nothing else.
+      - name: Write the update manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./windows/src-tauri/tauri.conf.json').version")
+          setup=$(ls out/*-setup.exe | head -1)
+          test "$setup" = "${setup// /}" || { echo "installer name has spaces"; exit 1; }
+          sig=""
+          [ -f "$setup.sig" ] && sig=$(cat "$setup.sig")
+          node -e '
+            const [version, file, sig] = process.argv.slice(1);
+            const manifest = {
+              version,
+              notes: "See https://luckydangle.app/notes",
+              pub_date: new Date().toISOString(),
+              platforms: {
+                "windows-x86_64": {
+                  signature: sig,
+                  url: `https://luckydangle.app/windows/${require("path").basename(file)}`,
+                },
+              },
+            };
+            require("fs").writeFileSync("out/latest.json", JSON.stringify(manifest, null, 2));
+          ' "$version" "$setup" "$sig"
+          cat out/latest.json
+
+      # One rolling pre-release, recreated every run so it only ever holds
+      # this build (a --clobber upload would leave older versions' files
+      # beside it). The tag points at the commit that was built.
+      - name: Publish the build on the windows-ci pre-release
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls out/*-setup.exe out/latest.json
+          gh release delete windows-ci --yes --cleanup-tag 2>/dev/null || true
+          gh release create windows-ci out/* \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Windows CI build (latest)" \
+            --notes "Rolling build of \`windows/\` at $GITHUB_SHA, run $GITHUB_RUN_ID. Not a release: release-windows.sh lays the shipped installer under site/public/windows."

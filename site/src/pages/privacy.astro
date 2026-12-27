@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Privacy | Lucky Dangle"
+  description="The Lucky Dangle app collects nothing. The website uses anonymous, cookie-free analytics."
+>
+  <main class="page">
+    <header class="editorial-header">
+      <h1>Privacy</h1>
+    </header>
+    <p>
+      The Lucky Dangle app collects <strong>nothing</strong>. There are no
+      accounts, advertisements, or in-app analytics. Your charm choice and
+      settings stay on your machine.
+    </p>
+    <p>
+      This website uses Vercel Web Analytics to count anonymous page views and
+      a few interactions, such as checkout clicks, downloads, charm choices,
+      and rituals. Vercel does not use cookies for Web Analytics or associate
+      these events with a person or IP address. Analytics never include
+      names, email addresses, payment information, or anything you type into
+      the emoji field.
+    </p>
+    <p>
+      The app checks a static file on this site for updates (via
+      <a href="https://sparkle-project.org">Sparkle</a> on Mac, and a plain
+      version manifest on Windows), which is how new charms arrive. Lucky
+      Dangle adds no identifier or usage data to that request.
+    </p>
+    <p>
+      Purchases are processed by Stripe, our merchant of record. Their
+      <a href="https://stripe.com/privacy">privacy policy</a> covers checkout.
+      We never see your payment details.
+    </p>
+    <p>
+      When you buy, we keep a small delivery record so your download page and
+      the optional <em>Make it yours</em> name stamp work, and so we can help
+      if you ever lose your link: your display name, a one-way scrambled
+      (hashed) form of your email address, and Stripe's reference numbers for
+      the purchase. Your address itself stays with Stripe. We use it once to
+      send your welcome email through
+      <a href="https://resend.com/legal/privacy-policy">Resend</a>, and the
+      record lives in a database hosted by
+      <a href="https://neon.com/privacy-policy">Neon</a>. For team licenses,
+      the addresses an administrator invites are stored encrypted so the
+      dashboard can show and manage them; releasing a seat deletes the
+      invitation. These records exist to serve your purchase — we keep them
+      while the purchase stands, delete them on request, and never use them
+      for marketing.
+    </p>
+    <p>For gifts, we store the optional recipient name and encrypt the optional
+      recipient email address. We use that address to deliver the gift through
+      Resend. Anyone with the gift link can see the name and download the app.</p>
+    <p>
+      The optional <em>Make it yours</em> stamp works offline: pressing the
+      link stores a signed note of your name inside the app on that computer.
+      The app still sends nothing anywhere.
+    </p>
+    <p>
+      If you leave your email on the <a href="/elsewhere">other platforms</a>
+      page, it is used for exactly one message — the day the platform you
+      asked for is ready — and nothing else. No mailing list, no marketing.
+    </p>
+    <p>
+      Questions? <a href="mailto:hello@luckydangle.com">hello@luckydangle.com</a>
+    </p>
+    <p><a href="/">← Back to the charm</a></p>
+  </main>
+</Base>
+
+<style>
+  .page { width: min(100%, 1040px); margin: 0 auto; padding: 76px 24px 64px; }
+  .editorial-header { margin-bottom: 28px; }
+  .page > p { max-width: 680px; color: var(--muted); }
+  @media (max-width: 520px) {
+    .page { padding: 52px 18px 48px; }
+  }
+</style>

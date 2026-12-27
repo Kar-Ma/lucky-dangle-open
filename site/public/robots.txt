@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /windows
+
+Sitemap: https://luckydangle.app/sitemap-index.xml

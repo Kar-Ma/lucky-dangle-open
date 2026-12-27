@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro';
+const { title } = Astro.props;
+---
+<Base title={title + ' | Lucky Dangle'} description="Give someone a lucky charm for their screen." noindex noReferrer>
+  <main class="gift">
+    <img src="/press/icon-1024.png" alt="" width="80" height="80" />
+    <slot />
+    <p role="status" aria-live="polite" id="status"></p>
+  </main>
+</Base>
+<style is:global>
+  .gift { width: min(30rem, calc(100% - 3rem)); margin: clamp(2.5rem, 12vh, 8rem) auto; }
+  .gift h1 { margin: 1.2rem 0 .6rem; font-size: clamp(2.3rem, 7vw, 3.2rem); }
+  .gift p { line-height: 1.55; }
+  .gift label { display: block; font-weight: 600; margin: 1.4rem 0 .4rem; }
+  .gift label small { color: var(--muted); font-weight: normal; }
+  .gift input { width: 100%; padding: .8rem; box-sizing: border-box; border: 1px solid var(--muted); background: var(--card); color: var(--ink); border-radius: .6rem; font: inherit; }
+  .gift button, .gift .action { display: inline-block; font: inherit; font-weight: 600; color: var(--accent-ink); background: var(--accent-bg); border: 0; border-radius: 2rem; padding: .85rem 1.3rem; cursor: pointer; text-decoration: none; }
+  .gift button:disabled { opacity: .6; }
+  .gift [hidden] { display: none; }
+  .gift details { margin: 1.5rem 0; }
+  .gift summary { cursor: pointer; }
+</style>

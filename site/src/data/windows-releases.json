@@ -1,0 +1,27 @@
+[
+  {
+    "version": "1.3.0",
+    "date": "2026-11-27T18:24:06.880Z",
+    "html": "<p>Two winter charms lead the gallery. Shake the Snow Globe to lift snow around a cabin, a bottlebrush pine or a canal town. For a bigger storm, choose <strong>Summon a blizzard</strong>. Hang the ribbon-tied Mistletoe and choose <strong>Blow a kiss</strong>.</p>"
+  },
+  {
+    "version": "1.1.2",
+    "date": "2026-09-03T20:00:00+02:00",
+    "html": "<p>The charm now hangs even when another app is holding its keyboard shortcut. Before this, a busy shortcut could stop Lucky Dangle from starting at all. Now it simply waits its turn, picks the shortcut up when it comes free, and hangs regardless. Thank you to the customer whose crash report pinpointed this.</p>"
+  },
+  {
+    "version": "1.1.1",
+    "date": "2026-09-02T13:30:00+02:00",
+    "html": "<p>A small sturdiness update. If anything ever goes wrong while the charm is arriving, Lucky Dangle now says so plainly and leaves a little note you can send us, so we can make it right quickly. The installer also learned to fetch a missing Windows component on its own.</p>"
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-09-01T20:30:00+02:00",
+    "html": "<p>Lucky Dangle can now carry your name. Your welcome email and download page have a small <strong>Make it yours</strong> button — press it, and About will say these charms, and all the luck they bring, belong to you. The charm gives a little blessing the moment it learns its person.</p>"
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-08-26T18:00:00+02:00",
+    "html": "<p>Lucky Dangle arrives on Windows. The same charms, the same rope, the same small rituals, now hanging from the top of a Windows screen. It lives in the tray, stays out of every click, and keeps itself up to date. One purchase covers Mac and Windows.</p>"
+  }
+]

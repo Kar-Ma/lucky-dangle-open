@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Make it yours | Lucky Dangle"
+  description="Write your name into your Lucky Dangle."
+  noindex
+  noReferrer
+>
+  <main class="page">
+    <img class="app-icon" src="/press/icon-1024.png" alt="" width="96" height="96" aria-hidden="true" />
+    <p class="eyebrow">Lucky Dangle</p>
+    <h1>Make it yours</h1>
+    <p class="lead" data-message>Telling your charm whose luck it holds…</p>
+
+    <a class="button" href="/" data-open-app hidden>Make it yours</a>
+
+    <section class="fallback" data-fallback hidden>
+      <h2 data-fallback-title>If Lucky Dangle didn’t open</h2>
+      <p data-fallback-copy>
+        Make sure Lucky Dangle is installed and up to date
+        (<strong>Check for Updates</strong> in the charm’s menu), then press
+        <strong>Make it yours</strong> again.
+      </p>
+      <p class="download-again">
+        This is a flourish, not a requirement — the charm brings the same luck
+        either way.
+      </p>
+    </section>
+
+    <p class="support">Need a hand? <a href="mailto:hello@luckydangle.com">Email Karthik.</a></p>
+  </main>
+</Base>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const stamp = params.get('t');
+  const openButton = document.querySelector('[data-open-app]');
+  const message = document.querySelector('[data-message]');
+  const fallback = document.querySelector('[data-fallback]');
+  const fallbackTitle = document.querySelector('[data-fallback-title]');
+  const fallbackCopy = document.querySelector('[data-fallback-copy]');
+
+  if (stamp && stamp.length < 4096 && /^ldl1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(stamp)
+      && openButton instanceof HTMLAnchorElement) {
+    const appURL = `luckydangle://yours?license=${encodeURIComponent(stamp)}`;
+    openButton.href = appURL;
+    openButton.hidden = false;
+    window.setTimeout(() => { window.location.href = appURL; }, 180);
+    window.setTimeout(() => {
+      if (fallback instanceof HTMLElement) fallback.hidden = false;
+      if (message) message.textContent = 'If Lucky Dangle opened, the charm now knows its person.';
+    }, 1300);
+  } else {
+    if (message) message.textContent = 'This link is incomplete.';
+    if (fallback instanceof HTMLElement) fallback.hidden = false;
+    if (fallbackTitle) fallbackTitle.textContent = 'Find your real link';
+    if (fallbackCopy) fallbackCopy.textContent = 'Open your Lucky Dangle welcome email and use the Make it yours link there.';
+    if (openButton instanceof HTMLAnchorElement) openButton.hidden = true;
+  }
+</script>
+
+<style>
+  .page { width: min(100% - 36px, 620px); margin: 0 auto; padding: 82px 0 64px; text-align: center; }
+  .app-icon { display: block; margin: 0 auto 24px; border-radius: 23%; filter: drop-shadow(0 14px 22px color-mix(in srgb, #17244d 18%, transparent)); }
+  .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(2.7rem, 9vw, 4.7rem); font-weight: 500; letter-spacing: -.04em; }
+  .lead { margin: 22px auto 0; color: var(--muted); font-size: 1.08rem; }
+  .button { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; margin-top: 30px; padding: 13px 28px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-ink); font-weight: 700; }
+  .button[hidden], .fallback[hidden] { display: none; }
+  .fallback { margin-top: 40px; padding: 25px 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); text-align: left; }
+  .fallback h2 { margin: 0 0 14px; font-size: 1.25rem; }
+  .fallback p { margin: 0; color: var(--muted); line-height: 1.55; }
+  .fallback p + p { margin-top: 12px; }
+  .download-again { font-size: .9rem; }
+  .support { margin: 32px 0 0; color: var(--muted); font-size: .9rem; }
+</style>

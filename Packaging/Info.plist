@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Lucky Dangle</string>
+	<key>CFBundleExecutable</key>
+	<string>LuckyDangle</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.karthikmahadevan.LuckyDangle</string>
+	<key>CFBundleName</key>
+	<string>Lucky Dangle</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.8</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.karthikmahadevan.LuckyDangle</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>luckydangle</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1.8</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Made by Karthik Mahadevan</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://luckydangle.app/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>hmKHaYRiXQ6TMNNO73NJvzVoe01f/FU07h4+FHOMfvE=</string>
+</dict>
+</plist>

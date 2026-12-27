@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Dangle from '../components/Dangle.astro';
+---
+
+<Base
+  title="Page not found | Lucky Dangle"
+  description="This Lucky Dangle page slipped off the hook."
+  noindex
+>
+  <Dangle />
+
+  <main class="lost">
+    <p class="error-code">404</p>
+    <h1>This page slipped off the hook.</h1>
+    <p class="message">
+      Even lucky things lose their way sometimes. Let’s hang this one back
+      where it belongs.
+    </p>
+    <a class="home-link" href="/">Back to Lucky Dangle</a>
+    <p class="hint">The charm is still live. Give it a flick for the road.</p>
+  </main>
+</Base>
+
+<style>
+  .lost {
+    min-height: 100vh;
+    max-width: 640px;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    padding: 72px clamp(24px, 6vw, 104px);
+  }
+  .error-code {
+    margin: 0 0 10px;
+    color: var(--gold);
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.16em;
+  }
+  h1 {
+    max-width: 12ch;
+    margin: 0;
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+  }
+  .message {
+    max-width: 46ch;
+    margin: 22px 0 30px;
+    color: var(--muted);
+  }
+  .home-link {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    box-shadow: 0 4px 14px rgba(33, 64, 191, 0.28);
+    color: var(--accent-ink);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .home-link:hover { filter: brightness(0.92); }
+  .home-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+  .hint {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  @media (min-width: 1000px) {
+    .lost { padding-right: 24px; }
+  }
+  @media (max-width: 999px) {
+    .lost {
+      align-content: start;
+      padding-top: 410px;
+    }
+  }
+</style>

@@ -1,0 +1,228 @@
+{
+  "width": 1440,
+  "height": 3120,
+  "count": 24,
+  "pack": {
+    "href": "/wallpapers/lucky-dangle-wallpapers.zip",
+    "bytes": 35385229,
+    "sha256": "f9c0a95fad36c9cde9a0e8e93a887587ef38177d0b51a9a9ecdb04bf6eaf31a9"
+  },
+  "charms": [
+    {
+      "slug": "nazar",
+      "name": "Nazar",
+      "daylight": {
+        "download": "/wallpapers/images/nazar-daylight.jpg",
+        "preview": "/wallpapers/previews/nazar-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/nazar-daylight-720.webp",
+        "bytes": 1705034,
+        "sha256": "b7fc3d09eea02ef0b69045dc0afc7a091011bb84f4c473ef90a4a86816b0caa4"
+      },
+      "night": {
+        "download": "/wallpapers/images/nazar-night.jpg",
+        "preview": "/wallpapers/previews/nazar-night-360.webp",
+        "previewLarge": "/wallpapers/previews/nazar-night-720.webp",
+        "bytes": 1044208,
+        "sha256": "0c20b05bb4784da747a3d3b0a9104ccaeb1bb5ee4e2c90d2cfc3e50a12e900c5"
+      }
+    },
+    {
+      "slug": "hamsa",
+      "name": "Hamsa",
+      "daylight": {
+        "download": "/wallpapers/images/hamsa-daylight.jpg",
+        "preview": "/wallpapers/previews/hamsa-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/hamsa-daylight-720.webp",
+        "bytes": 1712084,
+        "sha256": "601aeb455c065d308fe4f4640a84c400a535fed0db6a209f24b3e7ff89c1db58"
+      },
+      "night": {
+        "download": "/wallpapers/images/hamsa-night.jpg",
+        "preview": "/wallpapers/previews/hamsa-night-360.webp",
+        "previewLarge": "/wallpapers/previews/hamsa-night-720.webp",
+        "bytes": 1304179,
+        "sha256": "e830cf4e2d37c6f06d68bac72a26a781d95ac1772568e8174b1af8c5f4788cd6"
+      }
+    },
+    {
+      "slug": "nimbu-mirchi",
+      "name": "Nimbu Mirchi",
+      "daylight": {
+        "download": "/wallpapers/images/nimbu-mirchi-daylight.jpg",
+        "preview": "/wallpapers/previews/nimbu-mirchi-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/nimbu-mirchi-daylight-720.webp",
+        "bytes": 1502597,
+        "sha256": "44a24384fe12d4ea88361ac4112772d7b019b5c3b10e19b769482d44e70dad53"
+      },
+      "night": {
+        "download": "/wallpapers/images/nimbu-mirchi-night.jpg",
+        "preview": "/wallpapers/previews/nimbu-mirchi-night-360.webp",
+        "previewLarge": "/wallpapers/previews/nimbu-mirchi-night-720.webp",
+        "bytes": 1025679,
+        "sha256": "81ce8f321123e2546743739cd2f23e53801fdd088b386b144867afa71d7cff4d"
+      }
+    },
+    {
+      "slug": "ghanta",
+      "name": "Ghanta",
+      "daylight": {
+        "download": "/wallpapers/images/ghanta-daylight.jpg",
+        "preview": "/wallpapers/previews/ghanta-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/ghanta-daylight-720.webp",
+        "bytes": 1734210,
+        "sha256": "bac5a4209ab19cb47e75b1b0662d96f9cbfcf39f5883627a4e94624fa701e777"
+      },
+      "night": {
+        "download": "/wallpapers/images/ghanta-night.jpg",
+        "preview": "/wallpapers/previews/ghanta-night-360.webp",
+        "previewLarge": "/wallpapers/previews/ghanta-night-720.webp",
+        "bytes": 1384969,
+        "sha256": "7ff6ffdc8aaa530ed2326ab709e34ebfc49a7c74b179c08988cfdd7805a69bb0"
+      }
+    },
+    {
+      "slug": "drishti-bommai",
+      "name": "Drishti bommai",
+      "daylight": {
+        "download": "/wallpapers/images/drishti-bommai-daylight.jpg",
+        "preview": "/wallpapers/previews/drishti-bommai-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/drishti-bommai-daylight-720.webp",
+        "bytes": 1853956,
+        "sha256": "1d4ce6178e57fc633cb50efa132fc0e66acb6614366500da8ad54a11404fff32"
+      },
+      "night": {
+        "download": "/wallpapers/images/drishti-bommai-night.jpg",
+        "preview": "/wallpapers/previews/drishti-bommai-night-360.webp",
+        "previewLarge": "/wallpapers/previews/drishti-bommai-night-720.webp",
+        "bytes": 1188459,
+        "sha256": "ddbe6517313db6e26867aa30846ca74ac1e46beacbd6422c2fe7457675a15ca8"
+      }
+    },
+    {
+      "slug": "chinese-knot",
+      "name": "Páncháng jié",
+      "daylight": {
+        "download": "/wallpapers/images/chinese-knot-daylight.jpg",
+        "preview": "/wallpapers/previews/chinese-knot-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/chinese-knot-daylight-720.webp",
+        "bytes": 1380913,
+        "sha256": "5cf84e0e30ecaf8f6177f76cbad6e18ced918703695909b73dc09735e548e70b"
+      },
+      "night": {
+        "download": "/wallpapers/images/chinese-knot-night.jpg",
+        "preview": "/wallpapers/previews/chinese-knot-night-360.webp",
+        "previewLarge": "/wallpapers/previews/chinese-knot-night-720.webp",
+        "bytes": 1281339,
+        "sha256": "858548b64ccbdd7d96d3b0d5c9ecaf53845a6e445227056d6715e78ca00f369e"
+      }
+    },
+    {
+      "slug": "daruma",
+      "name": "Daruma",
+      "daylight": {
+        "download": "/wallpapers/images/daruma-daylight.jpg",
+        "preview": "/wallpapers/previews/daruma-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/daruma-daylight-720.webp",
+        "bytes": 1510961,
+        "sha256": "fc5d24725aa55cc21085fb1e9e22993b56e1bf7c7ee7541936e0ea3882a9cf4b"
+      },
+      "night": {
+        "download": "/wallpapers/images/daruma-night.jpg",
+        "preview": "/wallpapers/previews/daruma-night-360.webp",
+        "previewLarge": "/wallpapers/previews/daruma-night-720.webp",
+        "bytes": 1385973,
+        "sha256": "3abb3633548ada4a06a6a51c5e967d96d8b01654827af15da5b65daf6e943e70"
+      }
+    },
+    {
+      "slug": "maneki-neko",
+      "name": "Maneki-neko",
+      "daylight": {
+        "download": "/wallpapers/images/maneki-neko-daylight.jpg",
+        "preview": "/wallpapers/previews/maneki-neko-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/maneki-neko-daylight-720.webp",
+        "bytes": 1514498,
+        "sha256": "30416128c90ca14716a958c99bf3a9a61d233416d9be254bc1e193cffaa910ff"
+      },
+      "night": {
+        "download": "/wallpapers/images/maneki-neko-night.jpg",
+        "preview": "/wallpapers/previews/maneki-neko-night-360.webp",
+        "previewLarge": "/wallpapers/previews/maneki-neko-night-720.webp",
+        "bytes": 1356485,
+        "sha256": "a9baa86c5b397d034f6ba8ce8d4458b8c2c87ab8c92c99661bea471c1d30d441"
+      }
+    },
+    {
+      "slug": "horseshoe",
+      "name": "Horseshoe",
+      "daylight": {
+        "download": "/wallpapers/images/horseshoe-daylight.jpg",
+        "preview": "/wallpapers/previews/horseshoe-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/horseshoe-daylight-720.webp",
+        "bytes": 1556864,
+        "sha256": "ef657eea0ddf8e79a4a1dc4eb65c9135cbe98eab78181b505faa4de97aa0cbb9"
+      },
+      "night": {
+        "download": "/wallpapers/images/horseshoe-night.jpg",
+        "preview": "/wallpapers/previews/horseshoe-night-360.webp",
+        "previewLarge": "/wallpapers/previews/horseshoe-night-720.webp",
+        "bytes": 1237283,
+        "sha256": "d49779ef3ac1f94d118156db59688292759cdb2cd8e355fe5069b383ffdc3fd6"
+      }
+    },
+    {
+      "slug": "scarab",
+      "name": "Scarab",
+      "daylight": {
+        "download": "/wallpapers/images/scarab-daylight.jpg",
+        "preview": "/wallpapers/previews/scarab-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/scarab-daylight-720.webp",
+        "bytes": 2079037,
+        "sha256": "1750172a487a34c7422723dcfe104deb6772230768ad393094bf16d62e9235e7"
+      },
+      "night": {
+        "download": "/wallpapers/images/scarab-night.jpg",
+        "preview": "/wallpapers/previews/scarab-night-360.webp",
+        "previewLarge": "/wallpapers/previews/scarab-night-720.webp",
+        "bytes": 1591330,
+        "sha256": "557eda1dd851635e930f24e604c7d8685207384f5a941c52cf73b97b8b7503ae"
+      }
+    },
+    {
+      "slug": "himmeli",
+      "name": "Himmeli",
+      "daylight": {
+        "download": "/wallpapers/images/himmeli-daylight.jpg",
+        "preview": "/wallpapers/previews/himmeli-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/himmeli-daylight-720.webp",
+        "bytes": 1590636,
+        "sha256": "9984f656ef1bba0459a9a511a9bb79e41ea45dce573390762ac9edf4d3a9159c"
+      },
+      "night": {
+        "download": "/wallpapers/images/himmeli-night.jpg",
+        "preview": "/wallpapers/previews/himmeli-night-360.webp",
+        "previewLarge": "/wallpapers/previews/himmeli-night-720.webp",
+        "bytes": 1116746,
+        "sha256": "b6a30749620a5158733e8a77bfb362084559daf570d0e2609d0402f65802b0d3"
+      }
+    },
+    {
+      "slug": "custom",
+      "name": "Lucky clover",
+      "daylight": {
+        "download": "/wallpapers/images/custom-daylight.jpg",
+        "preview": "/wallpapers/previews/custom-daylight-360.webp",
+        "previewLarge": "/wallpapers/previews/custom-daylight-720.webp",
+        "bytes": 1523177,
+        "sha256": "c348681ef91349ac9779f6eac773515c230d1e299362a357490edf7a0618cdbd"
+      },
+      "night": {
+        "download": "/wallpapers/images/custom-night.jpg",
+        "preview": "/wallpapers/previews/custom-night-360.webp",
+        "previewLarge": "/wallpapers/previews/custom-night-720.webp",
+        "bytes": 1312860,
+        "sha256": "9ca0ca8c5647d1d1e5491b82f2a44116a32ce768921df016a4c24777938a8936"
+      }
+    }
+  ]
+}

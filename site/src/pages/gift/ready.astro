@@ -1,0 +1,45 @@
+---
+import Gift from '../../layouts/Gift.astro';
+---
+<Gift title="Your Lucky Dangle gift">
+  <h1>Gift Lucky Dangle</h1>
+  <p id="message"></p>
+  <button id="share" hidden>Copy gift link</button>
+  <input id="gift-url" aria-label="Gift link" readonly hidden />
+</Gift>
+<script>
+  import { giftRequest, shareGift } from '../../lib/gift-ui.mjs';
+  const token = location.hash.slice(1);
+  const message = document.querySelector('#message');
+  async function display(token) {
+    if (token.startsWith('session=')) {
+      message.textContent = 'Preparing your gift. Your link will also arrive by email once payment is confirmed.';
+      for (let attempt = 0; attempt < 15; attempt++) {
+        try {
+          const gift = await giftRequest({ action: 'status', session: token.slice(8) });
+          if (gift.token || gift.status === 'unavailable') {
+            token = gift.token || gift.status;
+            history.replaceState(null, '', '#' + token);
+            break;
+          }
+        } catch { /* The email also works if this connection drops. */ }
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+      if (token.startsWith('session=')) return;
+    }
+    if (/^[\w-]{32}$/.test(token)) {
+      document.querySelector('h1').textContent = 'Your gift is ready';
+      message.textContent = 'Share this link whenever you like. A copy is also on its way to your checkout email.';
+      const url = new URL('/gift/open#' + token, location.origin).href;
+      const button = document.querySelector('#share');
+      button.hidden = false;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) button.textContent = 'Share gift';
+      button.addEventListener('click', () => shareGift(url, button.textContent === 'Share gift'));
+    } else {
+      message.textContent = token === 'pending'
+        ? 'We’re waiting for payment confirmation or preparing your gift. Your link will arrive by email once it’s ready.'
+        : 'This gift is unavailable. Contact hello@luckydangle.com if you need help.';
+    }
+  }
+  display(token);
+</script>

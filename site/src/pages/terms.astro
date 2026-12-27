@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Terms | Lucky Dangle"
+  description="The terms of Lucky Dangle, kept short and honest."
+>
+  <main class="page">
+    <header class="editorial-header">
+      <h1>Terms</h1>
+    </header>
+    <p>
+      Lucky Dangle is a one-time purchase: pay once, use it on the Macs and
+      Windows PCs you own or use, receive every update free. A team license
+      covers the people the purchasing organization invites, on the computers
+      they work on, up to the seats bought. Purchases are handled by Stripe as
+      merchant of record; their <a href="https://stripe.com/legal/consumer">terms</a>
+      govern the transaction, including refunds.
+    </p>
+    <p>
+      The app is provided as-is, with care but without warranty. It is a
+      decorative charm, not a load-bearing one: it makes no guarantees of
+      luck, fortune, or protection from the evil eye. Though it tries.
+    </p>
+    <p>
+      Questions? <a href="mailto:hello@luckydangle.com">hello@luckydangle.com</a>
+    </p>
+    <p><a href="/">← Back to the charm</a></p>
+  </main>
+</Base>
+
+<style>
+  .page { width: min(100%, 1040px); margin: 0 auto; padding: 76px 24px 64px; }
+  .editorial-header { margin-bottom: 28px; }
+  .page > p { max-width: 680px; color: var(--muted); }
+  @media (max-width: 520px) {
+    .page { padding: 52px 18px 48px; }
+  }
+</style>

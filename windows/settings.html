@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lucky Dangle Settings</title>
+    <link rel="stylesheet" href="./src/settings.css" />
+  </head>
+  <body>
+    <!-- The Mac window's shape, in the same order and the same words: a
+         centred tab bar over 24px of padding, three tabs, and a gallery whose
+         cards are museum plaques. -->
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="gallery" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gallery" /></svg>
+        <span>Gallery</span>
+      </button>
+      <button role="tab" data-tab="general" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-general" /></svg>
+        <span>General</span>
+      </button>
+      <button role="tab" data-tab="about" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-about" /></svg>
+        <span>About</span>
+      </button>
+    </nav>
+
+    <main>
+      <section id="tab-gallery" class="panel">
+        <div id="gallery" class="gallery"></div>
+        <footer class="gallery-foot">
+          <span>A charm from your tradition missing?</span>
+          <a id="suggest" href="#">Suggest a dangle</a>
+        </footer>
+      </section>
+
+      <section id="tab-general" class="panel" hidden>
+        <div class="sections">
+          <div class="section">
+            <h2>Shortcuts</h2>
+            <div class="box">
+              <div class="row">
+                <span class="label">Dangle / Undangle</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>D</kbd></span>
+              </div>
+              <div class="row">
+                <span class="label">Perform its ritual</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>S</kbd></span>
+              </div>
+            </div>
+            <p class="caption">Each charm answers its ritual in its own way — a
+              flick, a wish, a fresh garland. Works anywhere, no permission
+              needed. The Mac's ⌃D and ⌃S can't come across as they are: on
+              Windows <kbd>Ctrl</kbd><kbd>S</kbd> is Save nearly everywhere.</p>
+          </div>
+
+          <div class="section">
+            <h2>Position</h2>
+            <div class="box">
+              <div class="row">
+                <span class="label">Dangle the charm</span>
+                <div class="segmented" id="position" role="group">
+                  <button data-frac="0.12">Left</button>
+                  <button data-frac="0.5">Center</button>
+                  <button data-frac="0.88">Right</button>
+                </div>
+              </div>
+              <!-- Only with a second monitor attached (settings.js). -->
+              <div class="row" id="hang-row" hidden>
+                <span class="label">Hang from</span>
+                <select id="hang-display" class="select"></select>
+              </div>
+            </div>
+            <p class="caption">Or place it by hand: drag the charm up to the top
+              edge and slide it anywhere along your screen.<span id="hang-note" hidden>
+              If that display is unplugged, the charm comes home to the main
+              display until it returns.</span></p>
+          </div>
+
+          <div class="section">
+            <h2>Tailoring</h2>
+            <div class="box">
+              <div class="row">
+                <span class="label">Cord length</span>
+                <input type="range" id="cord" min="0.6" max="1.6" step="0.02" />
+              </div>
+              <div class="row">
+                <span class="label">Charm size</span>
+                <input type="range" id="zoom" min="0.7" max="1.6" step="0.02" />
+              </div>
+              <div class="row end">
+                <button id="reset" class="push">Hang it as designed</button>
+              </div>
+            </div>
+            <p class="caption">Let the cord drop deeper or hang the charm
+              bigger; the swing stays the same. The button returns both to the
+              studio's cut.</p>
+          </div>
+
+          <div class="section">
+            <h2>Rituals</h2>
+            <div class="box">
+<div class="row">
+                <span class="label">Hang at login
+                  <span class="detail">The charm is already there when you sit
+                    down to work.</span></span>
+                <input type="checkbox" id="autostart" class="switch" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-about" class="panel" hidden>
+        <!-- The Mac's About, to the word: the curator's note on the left,
+             and the curator himself hanging live on the right — same physics
+             as the real charm. Grab him, flick him; he took the job knowing. -->
+        <div class="about">
+          <div class="about-text">
+            <h1>Lucky Dangle</h1>
+            <p class="tagline">A lucky charm for your desktop.</p>
+            <p class="note">Hi, I'm Karthik. I made this for fun, because I love the
+              small rituals that carry meaning in the offline world: a charm at
+              the doorway, a fresh garland on a Saturday morning. Our work lives
+              on screens now, and I wanted some of that to come along. So here's
+              a tiny museum for the edge of yours. Flick a charm before the big
+              demo. I hope you enjoy it, and I'm always open to ideas.</p>
+            <p class="links">
+              <a href="#" data-url="https://luckydangle.app">luckydangle.app</a>
+              <span aria-hidden="true">·</span>
+              <a href="#" data-url="https://karthikmahadevan.com">karthikmahadevan.com</a>
+            </p>
+            <p id="version" class="version"></p>
+            <p id="ownership" class="ownership"></p>
+            <p class="update">
+              <button id="check-updates" class="quiet">Check for updates</button>
+              <span id="update-state"></span>
+            </p>
+            <p class="credo">Every charm here is a real tradition, hung with respect.</p>
+          </div>
+          <div id="curator" class="curator" role="img" aria-label="The curator, hanging"></div>
+        </div>
+      </section>
+    </main>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <!-- Line icons at the Mac tab bar's weight, drawn rather than -->
+        <!-- borrowed, so nothing depends on a font that may not be there. -->
+        <g id="i-gallery" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" stroke-linejoin="round">
+          <!-- building.columns: the museum -->
+          <path d="M3 9.5L12 4l9 5.5" />
+          <path d="M4.5 9.5h15" />
+          <path d="M6 9.5v8M10 9.5v8M14 9.5v8M18 9.5v8" />
+          <path d="M3.5 17.5h17M3 20h18" />
+        </g>
+        <g id="i-general" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linecap="round" stroke-linejoin="round">
+          <!-- gearshape -->
+          <circle cx="12" cy="12" r="3" />
+          <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
+          <circle cx="12" cy="12" r="7" stroke-dasharray="2.6 1.9" />
+        </g>
+        <g id="i-about" fill="none" stroke="currentColor" stroke-width="1.7"
+           stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5.5" /><circle cx="12" cy="7.8" r="1" fill="currentColor" />
+        </g>
+      </defs>
+    </svg>
+
+    <script type="module" src="./src/settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+@font-face{font-family:Caveat;src:url('/fonts/Caveat.ttf') format('truetype');font-weight:400 700;font-display:swap}
+.photo-editor{width:min(510px,calc(100vw - 48px));box-sizing:border-box;max-height:calc(100vh - 40px);overflow:auto;border:1px solid #b6a68c;border-radius:18px;padding:24px;background:#faf7f0;color:#302c25;box-shadow:0 24px 90px #0005}
+.photo-editor::backdrop{background:#0005}
+.photo-editor form{display:grid;gap:18px}
+.photo-editor h2{font-size:21px;margin:0 0 6px;font-weight:600}.photo-editor p{font-size:13px;margin:0;color:#6e6354}
+.photo-editor button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid #bbad9670;border-radius:8px;background:#fffaf0;color:inherit;cursor:pointer}
+.photo-editor button:disabled{opacity:.45;cursor:default}.photo-editor button:focus-visible,.photo-preview:focus-visible{outline:2px solid #9a713e;outline-offset:3px}
+.photo-stage{padding:14px;border-radius:16px;background:#7460440b}
+.photo-preview{display:block;width:100%;height:248px;touch-action:none;border-radius:10px;outline:none}
+.photo-preview.has-photo{cursor:grab}.photo-preview.dragging{cursor:grabbing}
+.photo-editor .photo-hint{text-align:center;margin:8px 0 14px;font-size:12px}
+.photo-tools{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.photo-editor [data-reset]{border:0;background:none;color:#6e6354;padding-right:0}
+.photo-editor .photo-zoom{display:flex;gap:12px;align-items:center;font-size:13px}.photo-zoom input{flex:1;min-width:0;accent-color:#9a713e}
+.photo-zoom output{font-size:12px;font-variant-numeric:tabular-nums;color:#6e6354;min-width:34px;text-align:right}
+.photo-editor .photo-caption{display:grid;gap:7px;font-size:13px;font-weight:500}.photo-caption small{margin-left:6px;font-weight:400;color:#6e6354}
+.photo-note{font:inherit;font-weight:400;width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid #bbad9670;border-radius:8px;background:#fffaf0;color:inherit}
+.photo-editor [role=status]{color:#963c25}.photo-editor [role=status]:empty{display:none}
+.photo-editor footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;border-top:1px solid #bbad9650}
+.photo-editor footer>div{display:flex;gap:8px;margin-left:auto}.photo-editor [data-remove]{border:0;background:none;color:#965442;padding-left:0}
+.photo-editor [data-save]{background:#51432e;color:#fff;border-color:#51432e}
+.plaque .photo-edit{font-family:inherit;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);cursor:pointer}
+.plaque .photo-edit:hover{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.plaque .photo-edit:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(prefers-color-scheme:dark){.photo-editor{background:#26231f;color:#eee5d6;border-color:#655744}.photo-editor p,.photo-editor [data-reset],.photo-caption small,.photo-zoom output{color:#c7bba6}.photo-stage{background:#e7cda10a}.photo-editor button,.photo-note{background:#393329;color:#eee5d6}.photo-editor [role=status]{color:#ffb098}.photo-editor [data-remove]{color:#dea992}.photo-editor [data-save]{background:#d6bc91;color:#26231f;border-color:#d6bc91}}
+
+.locket-designs{border:0;padding:0;margin:0;min-width:0}.locket-designs legend{font-size:13px;font-weight:500;margin-bottom:8px;padding:0}.locket-designs>div{display:flex;gap:10px}.photo-editor .locket-designs button{display:grid;justify-items:center;gap:4px;flex:1;background:transparent;padding:7px;border:1px solid #bbad9650;border-radius:10px}.locket-designs img{width:50px;height:50px;object-fit:contain}.photo-editor .locket-designs button[aria-pressed=true]{background:#b1894520;border-color:#ad844a;box-shadow:inset 0 0 0 .5px #ad844a}.photo-editor:has(.locket-designs) .photo-preview{height:212px}
+
+.print-heading {display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.print-heading span,.print-collection p {opacity:.65;font-size:12px}
+.print-collection p {margin:8px 0 0}
+.print-strip {display:flex;gap:7px;min-height:65px}
+.print-strip button {flex:0 1 54px;min-width:0;padding:4px;border-radius:5px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;font-size:10px}
+.print-strip button img {width:100%;height:43px;object-fit:cover}
+.print-strip button[aria-pressed=true] {border-color:var(--accent,#b18b51);box-shadow:0 0 0 1px var(--accent,#b18b51)}
+.print-strip [data-add] {border-style:dashed;font-size:12px}
+.print-strip [data-add] span {font-size:19px}
+.photo-editor:has(.print-collection) .photo-preview {height:190px}
+.photo-editor:has(.print-collection) form {gap:14px}

@@ -1,0 +1,82 @@
+---
+// A charm hanging at rest, museum-gallery style: the same geometry as the
+// app's gallery minis — short rope (segmentScale 0.6), full-size charm,
+// bead stations in absolute px above the rope end. Static by design: the
+// interactive dangle is the one hanging on the page; these are the plaques.
+import { ROPE, GARLAND, beadSvg, charmArtSvg, cordStrokesSvg, cordEndSvg,
+  darumaPupilsSvg } from '../lib/charms.mjs';
+
+interface Props {
+  charm: any;
+  lean?: number;       // degrees, a little life so the wall isn't rigid
+  segmentScale?: number;
+  height?: number;
+}
+const { charm, lean = 0, segmentScale = 0.6, height = 200 } = Astro.props;
+
+const rest = ROPE.rest * segmentScale;
+const off = charm.hangOffset;
+const anchorY = ROPE.hangY - off;
+const endY = anchorY + rest;
+
+// The thread overshoots the top of the SVG box by a wide margin and lets
+// the CARD's overflow clipping cut it exactly at the frame edge — so the
+// rope visibly enters from the card border, like the app's gallery cards.
+// Every charm's body still hangs at the same height (endY + off constant).
+const ropeTop = -80;
+
+let inner = cordStrokesSvg(`M 0 ${ropeTop} L 0 ${endY.toFixed(1)}`);
+
+if (charm.art.type === 'garland') {
+  // The squished pile: chilies riding their rope fractions, lemon on the
+  // end, coal continuing past it.
+  GARLAND.slots.forEach((t, j) => {
+    const y = anchorY + t * rest;
+    const idx = GARLAND.slotSprite[j];
+    const [w, h] = GARLAND.chiliSizes[idx];
+    const jit = ((GARLAND.slotJitter[j] * 180) / Math.PI).toFixed(1);
+    const flip = j % 2 === 0 ? '' : ' scale(-1,1)';
+    inner += `<g class="ldm-shadow" transform="translate(0 ${y.toFixed(1)}) rotate(${jit})">
+      <image href="/charms/nimbu-chili-${idx + 1}.png" x="${-w / 2}" y="${-h / 2}"
+        width="${w}" height="${h}" transform="${flip.trim()}"/></g>`;
+  });
+  const [lw, lh] = GARLAND.lemon;
+  inner += `<g class="ldm-shadow" transform="translate(0 ${endY.toFixed(1)})">
+    <image href="/charms/nimbu-lemon.png" x="${-lw / 2}" y="${-lh / 2}" width="${lw}" height="${lh}"/>
+    <image href="/charms/nimbu-coal.png" x="${-GARLAND.coal[0] / 2}"
+      y="${(GARLAND.coalDrop - GARLAND.coal[1] / 2).toFixed(1)}"
+      width="${GARLAND.coal[0]}" height="${GARLAND.coal[1]}"/></g>`;
+} else {
+  if (charm.beads) {
+    const b = charm.beads;
+    const sizes = [7, b.bigSize, 7];
+    const kinds = [b.small, b.big, b.bottom ?? b.small];
+    ROPE.stations.slice(0, b.count ?? 3).forEach((d, i) => {
+      const y = endY - d - b.raise;
+      inner += `<g class="ldm-bead" transform="translate(0 ${y.toFixed(1)})">${beadSvg(kinds[i], sizes[i])}</g>`;
+    });
+  }
+  // The gallery daruma hangs with both eyes painted — the wish already
+  // granted, the best advertisement a wishing doll can make.
+  const pupils = charm.slug === 'daruma' ? darumaPupilsSvg(charm, 2) : '';
+  inner += `<g class="ldm-shadow" transform="translate(0 ${endY.toFixed(1)})">${charmArtSvg(charm)}${pupils}${cordEndSvg(charm)}</g>`;
+}
+---
+
+<svg
+  class="mini-dangle"
+  viewBox={`-80 -8 160 ${height}`}
+  width="160"
+  height={height}
+  aria-label={`${charm.name}, hanging`}
+  role="img"
+>
+  <g transform={`rotate(${lean} 0 ${anchorY})`} set:html={inner} />
+</svg>
+
+<style is:global>
+  .mini-dangle { overflow: visible; display: block; margin: 0 auto; }
+  .mini-dangle .ldm-shadow { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.28)); }
+  .mini-dangle .ldm-bead { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }
+  .mini-dangle text { font-family: system-ui, -apple-system, sans-serif; }
+</style>

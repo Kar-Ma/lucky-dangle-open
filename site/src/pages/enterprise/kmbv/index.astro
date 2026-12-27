@@ -1,0 +1,115 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Dangle from '../../../components/Dangle.astro';
+import { latestMacRelease, latestWindowsRelease } from '../../../lib/releases.mjs';
+
+const mac = latestMacRelease();
+const win = latestWindowsRelease();
+const winVersion = win?.version ?? null;
+const winInstaller = win ? `LuckyDangle-${win.version}-setup.exe` : null;
+---
+
+<Base title="KMBV × Lucky Dangle" description="Your company copy of Lucky Dangle." noindex>
+  <Dangle charm="nimbu-mirchi" lane="edge" />
+  <main class="page">
+    <header>
+      <p class="partnership"><span>KMBV</span> <b>×</b> Lucky Dangle</p>
+      <h1>A little luck for your screen</h1>
+      <p class="lead">KMBV has a Lucky Dangle waiting for you. Pick your computer, install it, and look up.</p>
+    </header>
+
+    <section class="downloads" aria-label="Download Lucky Dangle">
+      <article class="download-card" data-platform="mac">
+        <div>
+          <p class="platform">Mac <span class="current-platform" data-current-label="mac" hidden>This Mac</span></p>
+          <p class="compatibility">macOS 14 or later</p>
+        </div>
+        <a class="button" href={mac.href} download data-download-version={mac.version}>Download for Mac</a>
+      </article>
+
+      {winInstaller && (
+        <article class="download-card" data-platform="windows">
+          <div>
+            <p class="platform">Windows <span class="current-platform" data-current-label="windows" hidden>This PC</span></p>
+            <p class="compatibility">Windows 10 or 11</p>
+          </div>
+          <a class="button" href={`/windows/${winInstaller}`} download data-download-version={winVersion}>Download for Windows</a>
+        </article>
+      )}
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">That’s it, almost</h2>
+      <ol>
+        <li><span>1</span><p>Install and open Lucky Dangle. Your charm drops in right away.</p></li>
+        <li><span>2</span><p>One optional flourish: your invitation email has a <strong>Make it KMBV&rsquo;s</strong> link. Open it on this computer and the charm will proudly say its luck is brought to you by KMBV.</p></li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>Getting a new computer? Your invitation email works there too.</p>
+      <p>Need help? <a href="mailto:hello@luckydangle.com">hello@luckydangle.com</a></p>
+    </footer>
+  </main>
+</Base>
+
+<script>
+  import { detectDownloadPlatform } from '../../../lib/platform.mjs';
+  const detected = detectDownloadPlatform({
+    userAgentDataPlatform: navigator.userAgentData?.platform || '',
+    platform: navigator.platform,
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
+  });
+  if (detected === 'mac' || detected === 'windows') {
+    document.querySelector(`[data-platform="${detected}"]`)?.classList.add('recommended');
+    const current = document.querySelector(`[data-current-label="${detected}"]`);
+    if (current instanceof HTMLElement) current.hidden = false;
+  }
+</script>
+
+<style>
+  .page { width: min(100% - 40px, 780px); margin: 0 auto; padding: 76px 0 64px; }
+  header { max-width: 690px; }
+  .partnership { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 25px; color: var(--muted); font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .partnership span:first-child { color: #d84125; }
+  .partnership span:nth-child(3) { color: #77a837; }
+  .partnership i, .partnership b { color: var(--muted); font-style: normal; }
+  h1 { margin: 0; font-size: clamp(3rem, 8vw, 5.4rem); font-weight: 500; line-height: .96; letter-spacing: -.045em; text-wrap: balance; }
+  .lead { max-width: 620px; margin: 25px 0 0; color: var(--muted); font-family: var(--serif); font-size: 1.24rem; }
+  .downloads { display: grid; gap: 12px; margin-top: 42px; }
+  .download-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 25px 27px; border: 1px solid var(--line); border-radius: 19px; background: var(--card); }
+    .current-platform {
+    padding: 4px 9px;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 7%, var(--card));
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  .current-platform[hidden] { display: none; }
+  .current-platform { margin-left: 8px; vertical-align: 3px; }
+  .download-card.recommended { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: 0 14px 35px color-mix(in srgb, var(--accent) 8%, transparent); }
+  .platform { margin: 0; color: var(--ink); font-family: var(--serif); font-size: 1.65rem; font-weight: 600; }
+  .compatibility { margin: 4px 0 0; color: var(--muted); font-size: .84rem; }
+  .button { display: inline-flex; align-items: center; justify-content: center; min-height: 49px; padding: 12px 23px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-ink); font-weight: 700; white-space: nowrap; }
+  .steps { margin-top: 48px; padding: 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .steps h2 { margin: 0 0 22px; font-size: 1.55rem; }
+  .steps ol { display: grid; gap: 17px; margin: 0; padding: 0; list-style: none; }
+  .steps li { display: grid; grid-template-columns: 30px 1fr; align-items: start; gap: 12px; }
+  .steps li > span { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: .78rem; font-weight: 700; }
+  .steps p { margin: 1px 0 0; color: var(--muted); }
+  footer { margin-top: 28px; color: var(--muted); font-size: .88rem; }
+  footer p { margin: 5px 0; }
+  @media (max-width: 600px) {
+    .page { padding-top: 52px; }
+    .download-card { grid-template-columns: 1fr; gap: 17px; padding: 22px; }
+    .button { width: 100%; }
+    .steps { padding: 26px 4px; }
+  }
+  @media (min-width: 1200px) {
+    .page { margin-inline: max(40px, calc(50vw - 630px)) auto; }
+  }
+</style>

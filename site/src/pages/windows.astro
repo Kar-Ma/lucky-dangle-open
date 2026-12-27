@@ -1,0 +1,327 @@
+---
+// luckydangle.app/windows — the tester's page.
+//
+// Unlisted, not locked: nothing links here, robots.txt disallows it, every
+// response carries X-Robots-Tag: noindex (vercel.json).
+//
+// Short, but not plain. A tester should be able to skim it in twenty seconds
+// and know what to do, so the content is broken into things you can look at
+// rather than paragraphs you have to read. One section covers both using it
+// and testing it, because for this audience those are the same act.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const dir = fileURLToPath(new URL('../../public/windows', import.meta.url));
+
+let version = null;
+let installer = null;
+let size = null;
+
+try {
+  version = JSON.parse(readFileSync(`${dir}/latest.json`, 'utf8')).version;
+  // The installer the manifest names — not the first `-setup.exe` in the
+  // listing, which is alphabetical and handed a tester 0.3.0 on the day
+  // 0.5.0 shipped.
+  const named = `LuckyDangle-${version}-setup.exe`;
+  installer = readdirSync(dir).includes(named) ? named : null;
+  if (installer) size = `${(statSync(`${dir}/${installer}`).size / 1024 / 1024).toFixed(1)} MB`;
+} catch {
+  // Nothing published yet — say so rather than showing a dead button.
+}
+
+// The public address. Never his personal one.
+const CONTACT = 'hello@luckydangle.com';
+// Pre-filled so a report costs one click and a sentence, not a blank page.
+const REPORT = `mailto:${CONTACT}?subject=${
+  encodeURIComponent(`Lucky Dangle for Windows ${version ?? ''} — feedback`)
+}&body=${encodeURIComponent(
+  'What happened:\n\n\nWhat I expected:\n\n\nWindows version and display scale (Settings → System → Display):\n\n',
+)}`;
+
+const TRY = [
+  { t: 'Grab and throw it', d: 'Does it swing like something with weight?' },
+  { t: 'Click behind it', d: 'Everything under the charm should still work. Anything swallowed is a bug.' },
+  { t: 'Hover it', d: 'The hand should appear exactly where the charm is drawn, not beside it.' },
+  { t: 'Drag it to the top edge', d: 'Let go and it re-hangs there for good.' },
+  { t: 'Right-click it', d: 'Its menu: other charms, settings, quit.' },
+  { t: 'Leave it running a day', d: 'Anything odd after sleep, a restart, or a second monitor.' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>Lucky Dangle for Windows</title>
+  </head>
+
+  <body>
+    <main>
+      <h1>Lucky Dangle for Windows</h1>
+      <p class="dek">The tester's page. Thank you for trying builds first.</p>
+
+      {installer ? (
+        <>
+          <p class="download-action">
+            <a class="btn primary download-cta" href={`/windows/${installer}`} download>
+              <svg class="download-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3" />
+              </svg>
+              <span>Download for Windows</span>
+            </a>
+          </p>
+          <p class="meta">Version {version} · Windows 10 or 11 · {size}</p>
+
+          <section class="warn">
+            <h2>If Windows hesitates</h2>
+            <p>
+              The installer is signed by <b>Karthik Mahadevan B.V.</b> — but
+              the signature is days old, and Windows trusts publishers slowly.
+              If you see <b>“Windows protected your PC”</b>, click
+              <b>More info</b>, check that it names the publisher, then
+              <b>Run anyway</b>. Download only from luckydangle.app.
+            </p>
+          </section>
+
+          <section class="warn">
+            <h2>Had an earlier build installed?</h2>
+            <p>
+              Quit it before installing: right-click the charm →
+              <b>Quit Lucky Dangle</b> (or end it in Task Manager). If the old
+              one is still running, the new one quietly hands over to it and
+              you keep testing the old build. Afterwards, right-click the
+              charm → <b>Show diagnostics</b> — the first line should say
+              <b>{version}</b>.
+            </p>
+          </section>
+
+          <h2>Try this</h2>
+          <div class="grid">
+            {TRY.map((item) => (
+              <div class="tile">
+                <h3>{item.t}</h3>
+                <p>{item.d}</p>
+              </div>
+            ))}
+          </div>
+
+          <section class="report">
+            <div>
+              <h2>Something off?</h2>
+              <p>
+                Right-click the charm → <b>Show diagnostics</b> and attach a
+                photo of the black panel. That plus a sentence is plenty.
+              </p>
+            </div>
+            <a class="btn ghost" href={REPORT}>Report it</a>
+          </section>
+
+          <p class="fine">
+            It updates itself, so you shouldn't need this page again. To remove
+            it: <b>Settings → Apps → Lucky Dangle → Uninstall</b>.
+          </p>
+        </>
+      ) : (
+        <p>No build is published here yet.</p>
+      )}
+    </main>
+
+    <style is:global>
+      /* The site's palette, type and buttons, so this reads as the same
+         product. The .btn rules mirror you-just-got-lucky.astro (scoped
+         there, so re-declared here) — keep the three in step. */
+      :root {
+        --bg: #f7f9fd;
+        --card: #ffffff;
+        --ink: #1b2440;
+        --muted: #5a6478;
+        --line: #e3e8f2;
+        --accent: #2140bf;
+        --accent-bg: #2140bf;
+        --accent-ink: #ffffff;
+        --gold: #c9962a;
+        --warn-bg: #fdf6e9;
+        --warn-line: #ecd6a6;
+        --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+        --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #0f1322;
+          --card: #171d30;
+          --ink: #e9edf8;
+          --muted: #9aa3bd;
+          --line: #283049;
+          --accent: #8ba3f8;
+          --accent-bg: #3a5ae0;
+          --accent-ink: #ffffff;
+          --gold: #d8a844;
+          --warn-bg: #241c10;
+          --warn-line: #4a3a1e;
+          color-scheme: dark;
+        }
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.6;
+        padding: 68px 22px 90px;
+      }
+      main { max-width: 46rem; margin: 0 auto; }
+
+      h1 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: clamp(1.9rem, 6vw, 2.4rem);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+        text-wrap: balance;
+      }
+      .dek { color: var(--muted); margin: 0 0 26px; }
+
+      /* ---- The download button, shared with the Mac download page ---- */
+      .download-action { margin: 0; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        padding: 15px 32px;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: box-shadow 160ms ease, transform 160ms ease;
+      }
+      .btn.primary {
+        background: var(--accent-bg);
+        color: var(--accent-ink);
+        box-shadow: 0 6px 16px rgba(33, 64, 191, 0.16);
+      }
+      /* Deliberately no `filter` on hover. Adding one on :hover re-rasterises
+         the element, and the hit-test gap during that made the cursor flicker
+         between the hand and the arrow — it read as a glitch on the one
+         control that most needs to feel solid. Shadow and a 1px lift give the
+         same lift without touching the paint path. */
+      .btn.primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 9px 22px rgba(33, 64, 191, 0.22);
+      }
+      .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+      .download-cta { position: relative; isolation: isolate; overflow: hidden; gap: 10px; }
+      .download-cta > * { position: relative; z-index: 1; }
+      .download-icon {
+        width: 19px; height: 19px; flex: 0 0 auto;
+        fill: none; stroke: currentColor; stroke-width: 2;
+        stroke-linecap: round; stroke-linejoin: round;
+      }
+      /* One quiet arrival glint, then a completely still button. */
+      .download-cta::after {
+        content: '';
+        position: absolute;
+        z-index: 0;
+        inset: -30% -18%;
+        background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.2) 49%, transparent 63%);
+        transform: translateX(-115%);
+        animation: lucky-sheen 1.35s ease 500ms 1 both;
+        pointer-events: none;
+      }
+      @keyframes lucky-sheen {
+        from { transform: translateX(-115%); }
+        to { transform: translateX(115%); }
+      }
+      .btn.ghost {
+        color: var(--ink);
+        border: 1px solid var(--line);
+        background: var(--card);
+        min-height: 44px;
+        padding: 10px 22px;
+        font-size: 0.94rem;
+        flex: 0 0 auto;
+      }
+      .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+      .meta { color: var(--muted); font-size: 0.85rem; margin: 14px 0 0; }
+
+      h2 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 1.28rem;
+        letter-spacing: -0.01em;
+        margin: 0 0 10px;
+      }
+      p { margin: 0; }
+
+      .warn {
+        margin: 34px 0 0;
+        padding: 16px 18px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-line);
+        border-radius: 14px;
+      }
+      .warn h2 { font-size: 1.05rem; font-family: var(--sans); font-weight: 650; }
+      .warn p { color: var(--muted); font-size: 0.94rem; }
+      .warn b { color: var(--ink); }
+
+      main > h2 { margin: 40px 0 14px; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+      }
+      .tile {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 15px 17px;
+      }
+      .tile h3 { margin: 0 0 4px; font-size: 0.98rem; font-weight: 650; }
+      .tile p { color: var(--muted); font-size: 0.9rem; }
+
+      .report {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 34px 0 0;
+        padding: 18px 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      .report h2 { font-size: 1.05rem; font-family: var(--sans); font-weight: 650; }
+      .report p { color: var(--muted); font-size: 0.9rem; text-wrap: pretty; }
+      .report b { color: var(--ink); }
+
+      .fine {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      .fine b { color: var(--ink); font-weight: 600; }
+
+      @media (max-width: 560px) {
+        .report { flex-direction: column; align-items: flex-start; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .download-cta::after { animation: none; }
+        .btn { transition: none; }
+        .btn.primary:hover { transform: none; }
+      }
+    </style>
+  </body>
+</html>

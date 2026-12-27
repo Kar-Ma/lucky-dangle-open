@@ -1,0 +1,789 @@
+---
+// Optional fixed charm: enterprise pages pin the company's charm (e.g.
+// nimbu-mirchi for EXAMPLE-CO) instead of the visitor's saved choice.
+interface Props { charm?: string; lane?: string }
+const { charm = '', lane = '' } = Astro.props;
+---
+{/* The hero: the actual dangle, live in the browser, persistent down the
+   whole page (fixed, in a reserved right-hand lane). The verlet rope is a
+   faithful JS port of the app's RopeModel.swift — which itself descends from
+   the portfolio's ThemeCord, so this is the physics coming home to the web.
+   Ported at the app's current feel (Aug 7): fidget-brush instead of the old
+   grab magnet, grabs hold the charm BODY, coherent two-frequency idle wind,
+   drop-in entrance, unhook-and-slide re-hanging. Constants are the app's
+   120Hz values, run at fixed 1/120s substeps behind an accumulator; the
+   whole scene is drawn at SCALE for presence, physics untouched in model
+   units so the sacred feel survives.
+   Charm switching: the gallery cards call window.__dangle.select(slug) and
+   the hanging charm swaps — beads, art, hang offset and all — gliding to
+   its new hang height exactly like the app's charm swaps.
+   Falls back to a static hanging charm under prefers-reduced-motion. */}
+<div class:list={["dangle", { "lane-edge": lane === "edge" }]} id="dg-root" data-charm={charm} data-lane={lane}>
+  <svg id="dg-svg" width="100" height="600" aria-hidden="true">
+    <defs id="dg-defs"></defs>
+    <g id="dg-world">
+      <g id="dg-rope"></g>
+      <g id="dg-garland"></g>
+      <g id="dg-beads"></g>
+      <g id="dg-charm" class="dg-shadow"></g>
+    </g>
+  </svg>
+  <button id="dg-grab" aria-label="Grab the charm, drag it, flick it, or slide it along the top edge"></button>
+</div>
+
+<style>
+  /* The photo print's handwritten note (shipped with both apps, OFL). */
+  @font-face {
+    font-family: 'Caveat';
+    src: url('/fonts/Caveat.ttf') format('truetype');
+    font-display: swap;
+  }
+  .dangle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 10;
+  }
+  /* Below the desktop breakpoint the dangle lives in the hero only and
+     scrolls away with it — a fixed charm over single-column text is chaos. */
+  @media (max-width: 999px) {
+    .dangle { position: absolute; height: 480px; }
+  }
+  @media (max-width: 1199px) {
+    .dangle.lane-edge { position: absolute; height: 480px; }
+  }
+  .dangle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  :global(#dg-beads .dg-bead) {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+  }
+  .dg-shadow,
+  :global(#dg-garland .dg-slot) {
+    filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.35));
+  }
+  :global(#dg-charm text),
+  :global(#dg-beads text) {
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  /* The photo print's note is handwritten, as in the apps. */
+  :global(#dg-charm [data-photo-paper] text) {
+    font-family: Caveat, cursive;
+  }
+  #dg-grab {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 64px;
+    height: 64px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    transform: translate(-999px, -999px);
+  }
+  #dg-grab:active { cursor: grabbing; }
+  #dg-grab:focus-visible {
+    outline: 2px solid var(--accent, #2140bf);
+    outline-offset: 4px;
+  }
+</style>
+
+<script>
+  import { isPhotoCharm, PhotoRitual, animatePhoto, photoCharmSvg } from '../lib/photo-charms.mjs';
+  import { CHARMS, GARLAND, ROPE, MANEKI, DRISHTI_PAINTS, SCARAB_WINGS,
+    HIMMELI_TURN_DURATION, charmBySlug, beadDefs, beadSvg, charmArtSvg,
+    cordStrokesSvg, cordEndSvg, darumaPupilsSvg, himmeliTurnState } from '../lib/charms.mjs';
+  // The feel itself lives in rope.mjs — one copy, shared with the Windows
+  // app. This component owns only presentation: scale, scroll morph, the
+  // SVG, and the rituals.
+  import { blowKiss } from '../lib/mistletoe.mjs';
+  import { Snowfall, snowLayer, sceneSrc } from '../lib/snowfall.mjs';
+  import { RopeSim, N, REST, DT } from '../lib/rope.mjs';
+
+  const root = document.getElementById('dg-root');
+  const svg = document.getElementById('dg-svg');
+  const ropeEl = document.getElementById('dg-rope');
+  const worldG = document.getElementById('dg-world');
+  const charmG = document.getElementById('dg-charm');
+  const beadsG = document.getElementById('dg-beads');
+  const garlandG = document.getElementById('dg-garland');
+  const grab = document.getElementById('dg-grab');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Edge-lane pages (enterprise) hang the charm hard right and fall back
+  // to the mobile composition earlier, so it never covers the download
+  // buttons on narrow desktops.
+  const edgeLane = root.dataset.lane === 'edge';
+  const desktop = () => matchMedia(edgeLane ? '(min-width: 1200px)' : '(min-width: 1000px)').matches;
+
+  document.getElementById('dg-defs').innerHTML = beadDefs();
+  // The cord's material layers (rim / core / slubs / flecks) share one
+  // path geometry — the frame loop writes `d` into all four.
+  ropeEl.innerHTML = cordStrokesSvg('');
+  const cordLayers = Array.from(ropeEl.children);
+
+  // Visual magnification (the app gallery's `zoom`, inverted: bigger, not
+  // smaller). Physics stays in model units; only the drawing scales. On the
+  // splash the dangle is the center of attention — big, pulled in toward
+  // the text — and as you scroll it glides out to its resting lane and
+  // settles at reading size. The scale eases per frame; the anchor rides
+  // the app's Settings-glide (capped speed, soft arrival — carried, never
+  // yanked).
+  const HERO_SCALE = 2.45;
+  const PAGE_SCALE = 1.35;
+  let scale = desktop() && !reduce ? HERO_SCALE : PAGE_SCALE;
+
+  // ---- Charm state ---------------------------------------------------
+  let glyph = localStorage.getItem('ld-emoji') || '🍀';
+  // A page-pinned charm (data-charm) beats the visitor's saved choice.
+  const pinned = charmBySlug(root.dataset.charm || '');
+  let charm = pinned || charmBySlug(localStorage.getItem('ld-charm')) || CHARMS[0];
+
+  // Ritual state. The daruma's wish survives visits, like the app's
+  // `darumaEyes`; the paints and animations are of the moment.
+  let darumaState = Math.min(Math.max(+(localStorage.getItem('ld-daruma') ?? 0), 0), 2);
+  let drishtiIdx = 0;
+  let manekiStart = null;   // seconds clock, null = arm at rest
+  let scarabStart = null;
+  let ghantaStart = null;
+  let knotStart = null;
+  let himmeliStart = null;
+  const photoState = new PhotoRitual();
+  // Photos for the photo charms, set by the page (the samples, or a
+  // visitor's own photo). Held in memory only: never saved, never sent.
+  const photos = {};
+  const ghantaAudio = new Audio('/sounds/ghanta-ring.wav');
+  ghantaAudio.preload = 'auto';
+  ghantaAudio.volume = 0.36;
+
+  const snowfall = new Snowfall();
+  const now = () => performance.now() / 1000;
+  const smoothstep = (a, b, x) => {
+    const u = Math.min(Math.max((x - a) / (b - a), 0), 1);
+    return u * u * (3 - 2 * u);
+  };
+
+  const rebuildCharm = () => {
+    sim.hangOffset = charm.hangOffset;
+    const kind = charm.ritual.kind;
+    snowfall.layer = null;
+    if (kind === 'snow') {
+      garlandG.innerHTML = '';
+      buildBeads();
+      charmG.innerHTML = charmArtSvg({ ...charm, art: { ...charm.art, src: sceneSrc(localStorage.getItem('ld-snow-scene')) } }) + snowLayer + cordEndSvg(charm);
+      snowfall.mount(charmG);
+      return;
+    }
+    if (kind === 'daruma') {
+      garlandG.innerHTML = '';
+      buildBeads();
+      charmG.innerHTML = charmArtSvg(charm) + darumaPupilsSvg(charm, darumaState);
+      return;
+    }
+    if (kind === 'drishti') {
+      garlandG.innerHTML = '';
+      buildBeads();
+      const [w, h] = charm.art.frame;
+      charmG.innerHTML = `<image id="dg-drishti" href="${DRISHTI_PAINTS[drishtiIdx]}"
+        x="${-w / 2}" y="${(-charm.attach * h).toFixed(1)}" width="${w}" height="${h}"/>`;
+      return;
+    }
+    if (kind === 'maneki') {
+      // The registered layers: complete body, then the raised arm on top —
+      // the beckon animates the arm around its measured shoulder pivot.
+      garlandG.innerHTML = '';
+      buildBeads();
+      const [w, h] = charm.art.frame;
+      const top = (-charm.attach * h).toFixed(1);
+      charmG.innerHTML = `
+        <image href="${MANEKI.body}" x="${-w / 2}" y="${top}" width="${w}" height="${h}"/>
+        <g id="dg-arm"><image href="${MANEKI.arm}" x="${-w / 2}" y="${top}" width="${w}" height="${h}"/></g>`;
+      return;
+    }
+    if (kind === 'scarab') {
+      // The pectoral wings live BEHIND the resting beetle, invisible until
+      // the ritual unfurls them.
+      garlandG.innerHTML = '';
+      buildBeads();
+      const [w, h] = charm.art.frame;
+      const top = (-charm.attach * h).toFixed(1);
+      charmG.innerHTML = `
+        <g id="dg-wings" opacity="0"><image href="${SCARAB_WINGS}" x="${-w / 2}" y="${top}"
+          width="${w}" height="${h}"/></g>
+        ${charmArtSvg(charm)}${cordEndSvg(charm)}`;
+      return;
+    }
+    if (kind === 'ghanta') {
+      garlandG.innerHTML = '';
+      buildBeads();
+      // The cord tip rides OUTSIDE the ringing body — the cord hangs the
+      // bell; the bell swings on it (the app draws it outside the
+      // rotation for the same reason).
+      charmG.innerHTML = `<g id="dg-ghanta-body">${charmArtSvg(charm)}</g>${cordEndSvg(charm)}`;
+      return;
+    }
+    if (kind === 'knot') {
+      garlandG.innerHTML = '';
+      buildBeads();
+      // The bound join stays glued to the rope end while the knot cinches
+      // below it; the wraps are tall enough to cover the silk apex
+      // through the ritual's dip.
+      charmG.innerHTML = `<g id="dg-knot">${charmArtSvg(charm)}</g>${cordEndSvg(charm)}`;
+      return;
+    }
+    if (isPhotoCharm(charm.slug)) {
+      garlandG.innerHTML = '';
+      buildBeads();
+      charmG.innerHTML = photoCharmSvg(charm.slug, photos[charm.slug], photoState.printPose(now()).index);
+      return;
+    }
+    if (kind === 'himmeli') {
+      garlandG.innerHTML = '';
+      buildBeads();
+      charmG.innerHTML = `<g id="dg-himmeli">${charmArtSvg(charm)}</g>`;
+      return;
+    }
+    if (charm.art.type === 'garland') {
+      beadsG.innerHTML = '';
+      let slots = '';
+      GARLAND.slots.forEach((t, j) => {
+        const idx = GARLAND.slotSprite[j];
+        const [w, h] = GARLAND.chiliSizes[idx];
+        const flip = j % 2 === 0 ? '' : ` transform="scale(-1,1)"`;
+        slots += `<g class="dg-slot"><image href="/charms/nimbu-chili-${idx + 1}.png"
+          x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}"${flip}/></g>`;
+      });
+      garlandG.innerHTML = slots;
+      const [lw, lh] = GARLAND.lemon;
+      charmG.innerHTML = `
+        <image href="/charms/nimbu-lemon.png" x="${-lw / 2}" y="${-lh / 2}"
+          width="${lw}" height="${lh}"/>
+        <image href="/charms/nimbu-coal.png" x="${-GARLAND.coal[0] / 2}"
+          y="${(GARLAND.coalDrop - GARLAND.coal[1] / 2).toFixed(1)}"
+          width="${GARLAND.coal[0]}" height="${GARLAND.coal[1]}"/>`;
+    } else {
+      garlandG.innerHTML = '';
+      buildBeads();
+      // Only the custom slot hangs the user's glyph; every other emoji charm
+      // renders its own (the nazar must never turn into a clover).
+      charmG.innerHTML = charmArtSvg(charm, charm.slug === 'custom' ? glyph : undefined)
+        + cordEndSvg(charm);
+    }
+  };
+
+  function buildBeads() {
+    const b = charm.beads;
+    beadsG.innerHTML = b
+      ? [b.small, b.big, b.bottom ?? b.small].slice(0, b.count ?? 3)
+          .map((kind, i) =>
+            `<g class="dg-bead">${beadSvg(kind, i === 1 ? b.bigSize : 7, glyph)}</g>`)
+          .join('')
+      : '';
+  }
+
+  // ---- Rope state ----------------------------------------------------
+  let W = 0;            // container width, CSS px
+  let Wm = 0;           // …in model units
+  let anchorFrac = null;
+
+  const sim = new RopeSim({ hangOffset: charm.hangOffset });
+  // `pts` and `end` are stable references the sim never replaces, so the
+  // renderer can keep reading them directly.
+  const pts = sim.pts;
+  const end = sim.end;
+
+  let startP = null, moved = 0;
+
+  // Scroll morph state. Once the visitor re-hangs the charm by hand,
+  // scrolling stops moving it — their placement outranks ours.
+  let userPlaced = false;
+  let userCssX = 0;
+
+  // A hand on the charm outranks the scroll morph, permanently.
+  sim.onAnchorSlide = (x) => {
+    anchorFrac = x / Wm;
+    userPlaced = true;
+    userCssX = x * scale;
+  };
+
+  const local = (e) => {
+    const r = root.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+  };
+
+  const endAngle = () => sim.endAngle();
+  const interpolated = (t) => sim.interpolated(t);
+
+  const computeBounds = () => {
+    Wm = W / scale;
+    sim.minAX = Math.min(90, Wm / 2);
+    sim.maxAX = Wm - sim.minAX;
+  };
+
+  const sizeSvg = () => {
+    // A page opened in a background tab lays out with zero width; keep the
+    // last known geometry until a real measurement arrives.
+    const w = root.clientWidth;
+    if (w === 0 || w === W) return;
+    W = w;
+    computeBounds();
+    if (anchorFrac === null) {
+      // Born where the splash wants it: pulled in toward the text on
+      // desktop, centered above the single-column hero on small screens.
+      anchorFrac = desktop()
+        ? (reduce ? 1 - 200 / W : Math.min(0.64, 1 - 280 / W))
+        : 0.5;
+      sim.anchorX = Math.min(Math.max(Wm * anchorFrac, sim.minAX), sim.maxAX);
+    } else if (!desktop() && !userPlaced) {
+      // Keep the mobile composition centered if the viewport changes size.
+      scale = PAGE_SCALE;
+      computeBounds();
+      anchorFrac = 0.5;
+      sim.anchorX = Math.min(Math.max(Wm * anchorFrac, sim.minAX), sim.maxAX);
+      sim.anchorXTarget = null;
+    }
+  };
+
+  // Where the anchor wants to be, in CSS px, for a given scroll progress.
+  const heroCssX = () => edgeLane ? Math.max(W - 200, W * 0.8) : Math.min(W * 0.64, W - 280);
+  const laneCssX = () => W - 200;
+  const smooth = (x) => x * x * (3 - 2 * x);
+  const scrollMorph = () => {
+    if (!desktop() || reduce) return;
+    const p = smooth(Math.min(Math.max(window.scrollY / (0.55 * window.innerHeight), 0), 1));
+    const targetScale = HERO_SCALE + (PAGE_SCALE - HERO_SCALE) * p;
+    if (Math.abs(targetScale - scale) > 0.0005) {
+      // Keep the anchor's on-screen position stable while the world
+      // rescales around the origin — the glide handles the journey.
+      const cssX = sim.anchorX * scale;
+      scale += (targetScale - scale) * 0.09;
+      computeBounds();
+      sim.anchorX = cssX / scale;
+    }
+    const targetCss = userPlaced
+      ? userCssX
+      : heroCssX() + (laneCssX() - heroCssX()) * p;
+    sim.anchorXTarget = Math.min(Math.max(targetCss / scale, sim.minAX), sim.maxAX);
+  };
+
+  // The simulation itself lives in rope.mjs, shared with the Windows app.
+  const step = () => sim.step();
+
+  const render = () => {
+    if (charm.slug === 'snow-globe') snowfall.draw(now(), end, sim.endAngle());
+    let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+    for (let i = 1; i < N - 1; i++) {
+      const xc = (pts[i].x + pts[i + 1].x) / 2;
+      const yc = (pts[i].y + pts[i + 1].y) / 2;
+      d += ` Q ${pts[i].x.toFixed(2)} ${pts[i].y.toFixed(2)} ${xc.toFixed(2)} ${yc.toFixed(2)}`;
+    }
+    d += ` L ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
+    for (const p of cordLayers) p.setAttribute('d', d);
+
+    if (charm.beads) {
+      const raise = charm.beads.raise;
+      const beadNodes = beadsG.children;
+      ROPE.stations.forEach((dist, i) => {
+        const p = interpolated(1 - (dist + raise) / REST);
+        beadNodes[i]?.setAttribute('transform',
+          `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${(p.angle * 180 / Math.PI).toFixed(2)})`);
+      });
+    }
+    if (charm.art.type === 'garland') {
+      const slotNodes = garlandG.children;
+      GARLAND.slots.forEach((t, j) => {
+        const p = interpolated(t);
+        const deg = ((p.angle + GARLAND.slotJitter[j]) * 180 / Math.PI).toFixed(2);
+        slotNodes[j]?.setAttribute('transform',
+          `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${deg})`);
+      });
+    }
+
+    const ea = endAngle();
+    charmG.setAttribute('transform',
+      `translate(${end.x.toFixed(2)} ${end.y.toFixed(2)}) rotate(${(ea * 180 / Math.PI).toFixed(2)})`);
+
+    animateRituals();
+
+    worldG.setAttribute('transform', `scale(${scale.toFixed(4)})`);
+
+    // The grab button rides the charm's visual center, in CSS px, sized to
+    // the charm's on-screen presence.
+    const half = Math.round(24 * scale);
+    grab.style.width = grab.style.height = `${half * 2}px`;
+    const cx = (end.x + sim.hangOffset * Math.sin(ea)) * scale;
+    const cy = (end.y + sim.hangOffset * Math.cos(ea)) * scale;
+    grab.style.transform = `translate(${(cx - half).toFixed(1)}px, ${(cy - half).toFixed(1)}px)`;
+  };
+
+  // The animated rituals read the clock at render time, exactly like the
+  // app's views do (CharmView re-renders every tick; the arm reads the
+  // clock — no timers).
+  const animateRituals = () => {
+    if (isPhotoCharm(charm.slug)) animatePhoto(charmG, charm.slug, photoState, now(), photos[charm.slug]);
+    if (manekiStart !== null) {
+      const arm = document.getElementById('dg-arm');
+      const t = now() - manekiStart;
+      if (!arm || t >= MANEKI.duration) {
+        manekiStart = null;
+        arm?.removeAttribute('transform');
+      } else {
+        // The battery-cat wind-down: strokes slow 2.0 → ~1.1/s (phase
+        // chirp) under a (1-u²)² envelope that lands at exactly zero.
+        // Three stacked 2D cues that only read as shoulder rotation
+        // together: paw drops (y-compression to ≈cos40° at full stroke),
+        // widens 7% (coming toward the viewer), curls 7° inward — all
+        // anchored on the measured shoulder pivot so the stump never moves.
+        const u = t / MANEKI.duration;
+        const env = (1 - u * u) ** 2;
+        const phase = 2 * Math.PI * (2.0 * t - (0.45 * t * t) / MANEKI.duration);
+        const a = env * (1 - Math.cos(phase)) / 2;
+        const [w, h] = charm.art.frame;
+        const px = -w / 2 + MANEKI.pivot[0] * w;
+        const py = -charm.attach * h + MANEKI.pivot[1] * h;
+        const sy = 1 - (1 - Math.cos(40 * Math.PI / 180)) * a;
+        const sx = 1 + 0.07 * a;
+        const rot = 7 * a;
+        arm.setAttribute('transform',
+          `translate(${px.toFixed(2)} ${py.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) ` +
+          `rotate(${rot.toFixed(2)}) translate(${(-px).toFixed(2)} ${(-py).toFixed(2)})`);
+      }
+    }
+    if (scarabStart !== null) {
+      const wings = document.getElementById('dg-wings');
+      const t = now() - scarabStart;
+      if (!wings || t >= 3.4) {
+        scarabStart = null;
+        wings?.setAttribute('opacity', '0');
+        wings?.removeAttribute('transform');
+      } else {
+        // Smooth unfurl (~0.6s), a held glide, a gentle tuck — opacity and
+        // 2D scale only, unfurling outward from behind the body.
+        const f = smoothstep(0, 0.6, t) * (1 - smoothstep(2.5, 3.4, t));
+        const [, h] = charm.art.frame;
+        const cy0 = -charm.attach * h + h / 2;
+        wings.setAttribute('opacity', f.toFixed(3));
+        wings.setAttribute('transform',
+          `translate(0 ${cy0.toFixed(2)}) scale(${(0.3 + 0.7 * f).toFixed(4)} ${(0.85 + 0.15 * f).toFixed(4)}) ` +
+          `translate(0 ${(-cy0).toFixed(2)})`);
+      }
+    }
+    if (ghantaStart !== null) {
+      const body = document.getElementById('dg-ghanta-body');
+      const t = now() - ghantaStart;
+      if (!body || t >= 2.2) {
+        ghantaStart = null;
+        body?.removeAttribute('transform');
+      } else {
+        const bodyAngle = 9 * Math.exp(-1.45 * t) * Math.sin(2 * Math.PI * 2.15 * t);
+        body.setAttribute('transform', `rotate(${bodyAngle.toFixed(2)})`);
+      }
+    }
+    if (knotStart !== null) {
+      const knot = document.getElementById('dg-knot');
+      const t = now() - knotStart;
+      if (!knot || t >= 5.6) {
+        knotStart = null;
+        knot?.removeAttribute('transform');
+      } else {
+        const cinch = t < 0.45
+          ? Math.sin((t / 0.45) * Math.PI / 2)
+          : t < 0.85
+            ? 1
+            : Math.pow(1 - Math.min((t - 0.85) / 4.75, 1), 2);
+        const sx = 1 - 0.18 * cinch;
+        const sy = 1 + 0.10 * cinch;
+        const y = 3.8 * cinch;
+        const envelope = Math.pow(Math.max(1 - t / 5.6, 0), 1.35);
+        const angle = 7.5 * envelope * Math.sin(2 * Math.PI * 1.35 * t);
+        knot.setAttribute('transform',
+          `rotate(${angle.toFixed(2)}) translate(0 ${y.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
+      }
+    }
+    if (himmeliStart !== null) {
+      const himmeli = document.getElementById('dg-himmeli');
+      const t = now() - himmeliStart;
+      if (!himmeli || t >= HIMMELI_TURN_DURATION) {
+        himmeliStart = null;
+        himmeli?.removeAttribute('transform');
+        himmeli?.style.removeProperty('filter');
+      } else {
+        const { scaleX, rotation, depth, brightness, shadowX } = himmeliTurnState(t);
+        himmeli.setAttribute('transform',
+          `rotate(${rotation.toFixed(2)}) scale(${scaleX.toFixed(4)} 1)`);
+        himmeli.style.filter = depth > 0.001
+          ? `brightness(${brightness.toFixed(3)}) drop-shadow(${shadowX.toFixed(2)}px ${(0.7 * depth).toFixed(2)}px 0.8px rgba(30,20,12,${(0.12 * depth).toFixed(3)}))`
+          : '';
+      }
+    }
+  };
+
+  // Every charm answers the ritual its own way (AppDelegate.performRitual).
+  const performRitual = () => {
+    switch (charm.ritual.kind) {
+      case 'photo-print': case 'locket':
+        photoState.perform(charm.slug, now(), reduce, photos[charm.slug]?.items?.length ?? 1);
+        if (reduce) render();
+        break;
+      case 'garland':
+        // The Saturday-refresh gesture on demand: pull the garland up, hang
+        // a fresh one with a new drop-in.
+        if (reduce) break;
+        if (sim.dangled) {
+          sim.setDangled(false);
+          setTimeout(() => sim.setDangled(true), 950);
+        } else {
+          sim.setDangled(true);
+        }
+        break;
+      case 'daruma':
+        // Make a wish → wish granted → begin anew. Painting the eye is the
+        // whole ritual, so do not layer the default flick on top of it.
+        darumaState = (darumaState + 1) % 3;
+        try { localStorage.setItem('ld-daruma', String(darumaState)); } catch {}
+        rebuildCharm();
+        if (reduce) staticRest();
+        break;
+      case 'drishti': {
+        // Seven ritual colors, one coat per glance.
+        drishtiIdx = (drishtiIdx + 1) % DRISHTI_PAINTS.length;
+        document.getElementById('dg-drishti')?.setAttribute('href', DRISHTI_PAINTS[drishtiIdx]);
+        break;
+      }
+      case 'maneki':
+        if (!reduce) manekiStart = now();
+        break;
+      case 'scarab':
+        if (!reduce) scarabStart = now();
+        break;
+      case 'ghanta':
+        if (!reduce) ghantaStart = now();
+        ghantaAudio.currentTime = 0;
+        ghantaAudio.play().catch(() => {});
+        break;
+      case 'knot':
+        if (!reduce) knotStart = now();
+        break;
+      case 'kiss':
+        blowKiss(charmG, matchMedia('(prefers-reduced-motion: reduce)').matches);
+        break;
+      case 'snow':
+        snowfall.blizzard(now(), matchMedia('(prefers-reduced-motion: reduce)').matches);
+        break;
+      case 'himmeli':
+        if (!reduce) himmeliStart = now();
+        break;
+      default:
+        if (!reduce) sim.flick();
+    }
+    announce();
+  };
+
+  sizeSvg();
+  new ResizeObserver(sizeSvg).observe(root);
+  for (const p of pts) { p.x = p.px = sim.anchorX; }
+  rebuildCharm();
+
+  // ---- Interaction ---------------------------------------------------
+  // Grabbing, flicking and the dip-and-lift all live on the sim now
+  // (sim.dragTo / sim.flick / sim.setDangled).
+
+  // Two-key shortcuts, kept deliberately simple: ⌃D dangles or undangles,
+  // ⌃S performs the hanging charm's own ritual — the same keys the app
+  // ships as its recordable defaults, so the muscle memory transfers.
+  window.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t instanceof HTMLElement &&
+        (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (!e.ctrlKey || e.altKey || e.metaKey || reduce) return;
+    if (e.code === 'KeyD') {
+      e.preventDefault();
+      sim.setDangled(!sim.dangled);
+    } else if (e.code === 'KeyS') {
+      e.preventDefault();
+      if (sim.dangled) performRitual();
+    }
+  });
+
+  grab.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    sim.dragging = true;
+    moved = 0;
+    startP = local(e);
+    sim.dragTo(startP);
+    grab.setPointerCapture(e.pointerId);
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    const p = local(e);
+    sim.mouse = p;
+    if (sim.dragging) {
+      moved = Math.max(moved, Math.hypot(p.x - startP.x, p.y - startP.y));
+      sim.dragTo(p);
+    }
+  });
+
+  window.addEventListener('pointerout', (e) => {
+    if (!e.relatedTarget) sim.mouse = null;
+  });
+
+  const endDrag = () => {
+    if (!sim.dragging) return;
+    sim.dragging = false;
+    sim.dragTarget = null;
+    if (moved < 6) sim.flick();
+  };
+  grab.addEventListener('pointerup', endDrag);
+  grab.addEventListener('pointercancel', endDrag);
+  // Keyboard activation (click with detail 0) gives the charm a flick.
+  grab.addEventListener('click', (e) => {
+    if (e.isTrusted && e.detail === 0) sim.flick();
+  });
+
+  // ---- Public API (gallery cards, emoji picker, headless tests) ------
+  const DARUMA_LABELS = ['Make a wish', 'Wish granted', 'Begin anew'];
+  const announce = () => {
+    document.dispatchEvent(new CustomEvent('ld-charm', {
+      detail: { slug: charm.slug, glyph, photoOpened: photoState.opened, darumaLabel: DARUMA_LABELS[darumaState] },
+    }));
+  };
+
+  window.__dangle = {
+    setSnowScene() {
+      if (charm.slug === 'snow-globe') rebuildCharm();
+      else this.select('snow-globe', false);
+    },
+    select(slug, shouldFlick = true) {
+      const next = charmBySlug(slug);
+      if (!next) return;
+      if (next === charm) {
+        if (shouldFlick) sim.flick();
+        return;
+      }
+      photoState.close();
+      charm = next;
+      rebuildCharm();
+      if (reduce) { staticRest(); } else if (shouldFlick) { sim.flick(); }
+      try { localStorage.setItem('ld-charm', slug); } catch {}
+      announce();
+    },
+    setEmoji(text) {
+      // First emoji-presentation grapheme wins; letters and digits are not
+      // charms (the app's Charm.firstEmoji rule, loosely ported).
+      let g = null;
+      try {
+        for (const { segment } of new Intl.Segmenter().segment(text)) {
+          if (/\p{Extended_Pictographic}/u.test(segment) && !/^[\w#*]$/.test(segment)) {
+            g = segment;
+            break;
+          }
+        }
+      } catch {}
+      if (!g) return false;
+      glyph = g;
+      try { localStorage.setItem('ld-emoji', g); } catch {}
+      if (charm.slug === 'custom') { rebuildCharm(); if (reduce) staticRest(); }
+      announce();
+      return true;
+    },
+    // Give a photo charm its picture(s): { items: [{ url, note }] } for the
+    // print, { url, design } for the locket. url must be a PNG data URL.
+    setPhoto(slug, photo) {
+      if (!isPhotoCharm(slug)) return;
+      photos[slug] = photo;
+      if (slug === 'photo-print') photoState.printIndex = 0;
+      if (charm.slug === slug) { rebuildCharm(); if (reduce) staticRest(); }
+    },
+    // Hang a photo charm a visitor just made and show it off: switch to it
+    // and, for the locket, open it once it has dropped into view.
+    showPhoto(slug) {
+      if (!isPhotoCharm(slug)) return;
+      if (charm.slug !== slug) this.select(slug);
+      else if (!sim.dangled) sim.setDangled(true);
+      if (slug === 'locket' && !photoState.opened) {
+        setTimeout(() => {
+          if (charm.slug === 'locket' && !photoState.opened) performRitual();
+        }, reduce ? 0 : 900);
+      }
+    },
+    current: () => ({ slug: charm.slug, glyph, dangled: sim.dangled, darumaState }),
+    toggle: () => { photoState.close(); sim.setDangled(!sim.dangled); },
+    // Perform a charm's ritual on the hanging dangle — switching to it
+    // first if it isn't the one hanging (the gallery cards' button).
+    ritual(slug) {
+      if (slug && slug !== charm.slug) {
+        // The ritual supplies the motion. Switching charms here should not
+        // add a second, competing flick before the ritual begins.
+        this.select(slug, false);
+        setTimeout(() => {
+          if (charm.slug === slug) performRitual();
+        }, 600); // Let it settle, unless another card was chosen meanwhile.
+      } else {
+        if (!sim.dangled) {
+          sim.setDangled(true);
+          if (charm.slug === 'snow-globe' || charm.slug === 'mistletoe') performRitual();
+        } else performRitual();
+      }
+    },
+    // Headless physics check, the web twin of LUCKYDANGLE_PHYSICS_TEST.
+    advance(seconds) {
+      sizeSvg();
+      for (let i = 0; i < Math.round(seconds * 120); i++) {
+        if (i % 2 === 0) scrollMorph(); // the frame loop's per-frame half
+        step();
+      }
+      render();
+      return { end: { x: end.x, y: end.y },
+               anchorX: sim.anchorX, anchorY: sim.anchorY, scale,
+               angleDeg: endAngle() * 180 / Math.PI };
+    },
+  };
+
+  const staticRest = () => {
+    sim.staticRest();
+    render();
+  };
+
+  if (reduce) {
+    // Static fallback: the charm simply hangs, no simulation.
+    staticRest();
+  } else {
+    let last = 0;
+    let acc = 0;
+    const frame = (now) => {
+      // Schedule first: an exception in one frame must not kill the loop.
+      requestAnimationFrame(frame);
+      try {
+        scrollMorph();
+        const dt = last === 0 ? DT : Math.min((now - last) / 1000, 0.1);
+        last = now;
+        acc += dt;
+        let stepped = false;
+        while (acc >= DT) {
+          step();
+          acc -= DT;
+          stepped = true;
+        }
+        if (stepped) render();
+      } catch (err) {
+        console.error('[dangle]', err);
+      }
+    };
+    render();
+    requestAnimationFrame(frame);
+    // Born retracted: the page load itself is the drop-in entrance, arriving
+    // with a sideways kick so it lands with a swing instead of a plumb drop.
+    setTimeout(() => {
+      sim.setDangled(true);
+    }, 500);
+  }
+  announce();
+</script>

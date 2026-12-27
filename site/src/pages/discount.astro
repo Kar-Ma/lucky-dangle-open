@@ -1,0 +1,312 @@
+---
+import Base from '../layouts/Base.astro';
+import ReelStrip from '../components/ReelStrip.astro';
+
+const BUY_URL = 'https://buy.stripe.com/00w28r4BTeQ90ow2Nr4wM00';
+const BUY_SUPPORTER_URL = 'https://buy.stripe.com/14A14ngkB6jD0ow2Nr4wM01';
+// INR-native links: the only kind Stripe offers UPI on (see index.astro).
+const BUY_URL_INR = 'https://buy.stripe.com/14A14nect37r8V2co14wM02';
+const BUY_SUPPORTER_URL_INR = 'https://buy.stripe.com/9B6dR95FXeQ92wE0Fj4wM03';
+---
+
+<Base
+  title="Discount | Lucky Dangle"
+  description="Make a Lucky Dangle video, get views, and get up to 100% of your purchase back."
+>
+  <main class="page">
+    <a class="back" href="/">← Back to the charm</a>
+
+    <header class="hero">
+      <span class="hero-icon" aria-hidden="true">🎬</span>
+      <h1>Get <span>50% back</span></h1>
+      <p>Make a video. Get views. We pay you back.</p>
+    </header>
+
+    <ol class="steps">
+      <li>
+        <span class="step-icon" aria-hidden="true">📱</span>
+        <div>
+          <h2>Make a Lucky Dangle video</h2>
+          <p>Show off your charm. Flick it, swap it, make it yours.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-icon" aria-hidden="true">🏷️</span>
+        <div>
+          <h2>Post it + tag me</h2>
+          <p>Post it on Instagram Reels or TikTok and tag <strong>@karthik.mahadeva</strong>, or post it on X (Twitter) and tag <strong>@karthikIO</strong>. Add <strong>#LuckyDangle</strong> too if you'd like.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-icon" aria-hidden="true">🔥</span>
+        <div>
+          <h2>Hit 2,000 views</h2>
+          <p>Once your video crosses 2,000 views, you qualify for a 50% refund. Hit 20,000 views and we’ll refund the full price.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-icon" aria-hidden="true">💸</span>
+        <div>
+          <h2>Email us for your refund</h2>
+          <p>
+            Send an email to
+            <a
+              href="mailto:hello@luckydangle.com?subject=Lucky%20Dangle%20discount&body=Hi%2C%0A%0AHere%20is%20the%20link%20to%20my%20video%3A%20%0A%0AMy%20view%20count%3A%20%0A%0AThe%20email%20I%20used%20to%20purchase%3A%20%0A%0AThank%20you."
+              data-discount-claim
+            >hello@luckydangle.com</a>
+            with the link to your video, a screenshot of the view count, and the email address you used to purchase. We’ll refund 50% or 100% based on the current view count.
+          </p>
+        </div>
+      </li>
+    </ol>
+
+    <section class="inspo">
+      <h2>Need a spark?</h2>
+      <p>
+        These reels are already out there. Watch a few, then make yours.
+        Any style works.
+      </p>
+      <ReelStrip location="Discount" />
+    </section>
+
+    <aside class="purchase-card">
+      <h2>Get Lucky Dangle</h2>
+      <p>Both options include the same app and qualify for the refund offer.</p>
+      <div class="purchase-actions">
+        <a
+          class="purchase-button primary"
+          href={BUY_URL}
+          data-href-inr={BUY_URL_INR}
+          data-checkout-tier="Lucky"
+          data-checkout-location="Discount"
+        >Get Lucky Dangle</a>
+        <a
+          class="purchase-button secondary"
+          href={BUY_SUPPORTER_URL}
+          data-href-inr={BUY_SUPPORTER_URL_INR}
+          data-checkout-tier="Extra Lucky"
+          data-checkout-location="Discount"
+        >Be Extra Lucky</a>
+      </div>
+    </aside>
+
+    <aside class="audience">
+      <h2>Got a bigger audience?</h2>
+      <p>If you want to give free copies to your followers, <a href="mailto:hello@luckydangle.com?subject=Lucky%20Dangle%20creator%20collaboration">email me</a> and let’s talk about it.</p>
+    </aside>
+
+    <p class="fineprint">
+      <strong>The fine print:</strong> You can post as many videos as you want until one hits 2,000 views—no cap on attempts. Views must be organic (no bots or paid promotion). We reserve the right to verify view counts and decline suspicious activity. Refunds are 50% of the purchase price, or 100% at 20,000 views, sent back to the original payment method. Offer can be withdrawn at any time.
+    </p>
+  </main>
+</Base>
+
+<script>
+  import { track } from '@vercel/analytics';
+  import { detectCurrency } from '../lib/currency.mjs';
+
+  // Same detection as the homepage: Indian visitors get the INR links,
+  // where the checkout offers UPI.
+  const cur = detectCurrency({
+    languages: navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language],
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+  });
+  if (cur === 'INR') {
+    for (const el of document.querySelectorAll('[data-href-inr]')) {
+      el.setAttribute('href', el.dataset.hrefInr);
+    }
+  }
+
+  document.querySelector('[data-discount-claim]')?.addEventListener('click', () => {
+    try { track('Discount Claim Click'); } catch {}
+  });
+  for (const link of document.querySelectorAll('[data-checkout-tier]')) {
+    link.addEventListener('click', () => {
+      try {
+        track('Checkout Click', {
+          tier: link.dataset.checkoutTier,
+          location: link.dataset.checkoutLocation,
+        });
+      } catch {}
+    });
+  }
+</script>
+
+<style>
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 64px 24px 80px;
+  }
+  .back {
+    display: inline-block;
+    margin-bottom: 52px;
+    color: var(--muted);
+    text-underline-offset: 4px;
+  }
+  .hero {
+    margin-bottom: 58px;
+    text-align: center;
+  }
+  .hero-icon {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 3.4rem;
+    line-height: 1;
+  }
+  .hero h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 1.2rem;
+  }
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 20px;
+    padding-bottom: 42px;
+  }
+  .steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 58px;
+    bottom: 4px;
+    left: 29px;
+    width: 1px;
+    background: var(--line);
+  }
+  .step-icon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--line));
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--card) 92%, var(--gold));
+    box-shadow: 0 4px 14px rgba(27, 36, 64, 0.06);
+    font-size: 1.5rem;
+  }
+  .steps h2,
+  .inspo h2,
+  .purchase-card h2,
+  .audience h2 {
+    margin: 3px 0 5px;
+    font-size: 1.32rem;
+    font-weight: 600;
+  }
+  .steps p,
+  .inspo p,
+  .purchase-card p,
+  .audience p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .inspo {
+    margin: 4px 0 34px;
+  }
+  .inspo > p { margin-bottom: 18px; }
+  .purchase-card,
+  .audience {
+    margin-top: 8px;
+    padding: 24px 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .purchase-card {
+    margin-bottom: 16px;
+    background: color-mix(in srgb, var(--card) 94%, var(--gold));
+  }
+  .purchase-card h2 { color: var(--ink); }
+  .purchase-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .purchase-button {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1;
+    transition: border-color 160ms ease, filter 160ms ease, transform 160ms ease;
+  }
+  .purchase-button.primary {
+    border-color: var(--accent-bg);
+    background: var(--accent-bg);
+    color: var(--accent-ink);
+    box-shadow: 0 5px 16px rgba(33, 64, 191, 0.2);
+  }
+  .purchase-button.secondary {
+    background: var(--card);
+    color: var(--ink);
+  }
+  .purchase-button:hover { transform: translateY(-1px); }
+  .purchase-button.primary:hover { filter: brightness(0.94); }
+  .purchase-button.secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .fineprint {
+    margin: 38px 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+  .fineprint strong { color: var(--ink); }
+  a { text-underline-offset: 3px; }
+
+  @media (max-width: 560px) {
+    .page { padding-top: 36px; }
+    .back { margin-bottom: 42px; }
+    .hero { margin-bottom: 46px; }
+    .hero-icon { font-size: 2.8rem; }
+    .hero p { font-size: 1.05rem; }
+    .steps li {
+      grid-template-columns: 50px 1fr;
+      gap: 15px;
+      padding-bottom: 34px;
+    }
+    .steps li:not(:last-child)::before {
+      top: 48px;
+      left: 24px;
+    }
+    .step-icon {
+      width: 50px;
+      height: 50px;
+      font-size: 1.25rem;
+    }
+    .steps h2 { margin-top: 1px; font-size: 1.18rem; }
+    .purchase-card,
+    .audience { padding: 20px; }
+    .purchase-actions { flex-direction: column; }
+    .purchase-button { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .purchase-button { transition: none; }
+    .purchase-button:hover { transform: none; }
+  }
+</style>

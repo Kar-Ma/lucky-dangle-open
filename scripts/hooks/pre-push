@@ -1,0 +1,48 @@
+#!/bin/bash
+# The Store guard (installed by scripts/install-hooks.sh; RELEASE.md).
+#
+# A push that publishes a new Mac version to the direct channel — a new
+# <item> in site/public/appcast.xml — must carry the same version to the Mac
+# App Store. The proof is dist/mas/LuckyDangle-<v>-mas.pkg.uploaded, which
+# scripts/upload-mas.sh writes after App Store Connect accepts the package
+# (or `touch` it after a Transporter delivery by hand). Without it the push
+# is refused. Also refuses an appcast that still says RELEASE NOTES HERE.
+#
+# Escape hatch, for the day the Store is deliberately skipped (say Apple
+# has the version in review already):  SKIP_STORE_CHECK=1 git push
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+[ "${SKIP_STORE_CHECK:-0}" = 1 ] && exit 0
+
+APPCAST=site/public/appcast.xml
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
+    range=$local_sha
+  else
+    range=$remote_sha..$local_sha
+  fi
+  git diff --quiet "$range" -- "$APPCAST" 2>/dev/null && continue
+
+  if git show "$local_sha:$APPCAST" | grep -q "RELEASE NOTES HERE"; then
+    echo "pre-push: $APPCAST still says RELEASE NOTES HERE — write the notes first." >&2
+    exit 1
+  fi
+  # Every version this push adds to the feed needs its Store delivery.
+  git diff "$range" -- "$APPCAST" \
+    | sed -n 's/^+.*<title>Lucky Dangle \([0-9][0-9A-Za-z.]*\)<\/title>.*/\1/p' \
+    | while read -r v; do
+        marker=dist/mas/LuckyDangle-$v-mas.pkg.uploaded
+        if [ ! -f "$marker" ]; then
+          cat >&2 <<MSG
+pre-push: Lucky Dangle $v is going to the direct channel but has not been
+delivered to the Mac App Store ($marker is missing).
+    scripts/make-mas.sh $v && scripts/upload-mas.sh dist/mas/LuckyDangle-$v-mas.pkg
+Delivered by hand through Transporter? Then:  touch $marker
+Deliberately skipping the Store this once?    SKIP_STORE_CHECK=1 git push
+MSG
+          exit 1
+        fi
+      done
+done
+exit 0
